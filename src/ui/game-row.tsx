@@ -29,22 +29,24 @@ export function GameRow({ game, mine }: { game: Game; mine?: boolean }) {
   return (
     <Pressable
       accessibilityRole="link" onPress={() => router.push(`/game/${game.id}`)}
-      style={({ pressed }) => ({ flexDirection: 'row', gap: 16, paddingVertical: 16, borderBottomWidth: 1, borderColor: color.line, opacity: pressed ? 0.7 : 1 })}
+      style={({ pressed }) => ({ flexDirection: 'row', gap: 14, paddingVertical: 16, borderBottomWidth: 1, borderColor: color.line, opacity: pressed ? 0.7 : 1 })}
     >
-      <View style={{ width: 74 }}>
-        <T size={26} weight="heavy" color={color.green}>{time}</T>
+      <View style={{ width: 82 }}>
+        <T size={25} weight="slab" color={color.ivory}>{time}</T>
         <T size={14} weight="medium">{half}</T>
         <Muted size={14}>{relativeDay(b.start, now)}</Muted>
       </View>
-      <View style={{ flex: 1, gap: 3 }}>
-        <T size={17} weight="bold" numberOfLines={1}>{venue.name}</T>
-        <Muted>{`${venue.area}, ${pitch.side}-a-side`}</Muted>
+      <View style={{ flex: 1, gap: 4 }}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <T size={17} weight="bold" numberOfLines={1} style={{ flex: 1 }}>{venue.name}</T>
+          <Muted size={16}>{`${pitch.side}v${pitch.side}`}</Muted>
+        </View>
         <PlaceStrip filled={paidPlayers(state, game.id).length} max={game.max} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
           {mine
-            ? <T size={15} weight="medium" color={p?.status === 'accepted' ? color.amber : color.green}>{my}</T>
-            : <T size={15} weight="medium" color={left <= 3 && left > 0 ? color.red : color.ink}>{left === 0 ? 'Full' : left === 1 ? '1 place left' : `${left} places left`}</T>}
-          <T size={15} weight="bold" color={mine && game.status === 'covering' ? color.amber : color.ink}>{mine ? statusText(game.status) : taka(game.share)}</T>
+            ? <T size={15} weight="medium" color={p?.status === 'accepted' ? color.redText : color.ivory}>{my}</T>
+            : <T size={15} weight="medium" color={left <= 3 && left > 0 ? color.redText : color.text}>{left === 0 ? 'Full' : left === 1 ? '1 place left' : `${left} places left`}</T>}
+          <T size={15} weight="bold" color={mine && game.status === 'covering' ? color.redText : color.text}>{mine ? statusText(game.status) : taka(game.share)}</T>
         </View>
       </View>
     </Pressable>

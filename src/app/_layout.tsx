@@ -1,6 +1,8 @@
 import {
   AnekBangla_400Regular, AnekBangla_500Medium, AnekBangla_700Bold, AnekBangla_800ExtraBold, useFonts,
 } from '@expo-google-fonts/anek-bangla';
+import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo';
+import { RobotoSlab_800ExtraBold } from '@expo-google-fonts/roboto-slab';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
@@ -9,19 +11,19 @@ import { StoreProvider, useStore } from '@/data/store';
 import { color } from '@/ui/theme';
 
 export default function Layout() {
-  const [ready, failed] = useFonts({ AnekBangla_400Regular, AnekBangla_500Medium, AnekBangla_700Bold, AnekBangla_800ExtraBold });
+  const [ready, failed] = useFonts({ AnekBangla_400Regular, AnekBangla_500Medium, AnekBangla_700Bold, AnekBangla_800ExtraBold, Archivo_800ExtraBold, RobotoSlab_800ExtraBold });
   if (!ready && !failed) return null;
   return (
     <SafeAreaProvider>
       {/* On a wide browser window the app keeps to a phone's width. */}
-      <View style={{ flex: 1, backgroundColor: color.deep, alignItems: 'center' }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 440, backgroundColor: color.white, overflow: 'hidden' }}>
+      <View style={{ flex: 1, backgroundColor: '#020B08', alignItems: 'center' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: 440, backgroundColor: color.night, overflow: 'hidden' }}>
           <StoreProvider>
             <Screens />
           </StoreProvider>
         </View>
       </View>
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </SafeAreaProvider>
   );
 }
@@ -30,7 +32,7 @@ function Screens() {
   const { state } = useStore();
   const signedIn = !!state.me;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.white } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.night } }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="game/[id]" />

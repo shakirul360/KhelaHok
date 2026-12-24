@@ -13,12 +13,12 @@ export default function Payments() {
   return (
     <Screen title="Payments and refunds">
       <Muted size={17} style={{ marginTop: 18 }}>Credit</Muted>
-      <T size={44} weight="heavy" color={color.green}>{taka(creditOf(state, me.id))}</T>
+      <T size={44} weight="slab" color={color.ivory}>{taka(creditOf(state, me.id))}</T>
       <Muted>Refunds land here. You can use credit for any payment.</Muted>
       <H>History</H>
       {list.map((p) => (
         <Row key={p.id} title={NAME[p.type]} sub={`${p.label}. ${p.type === 'refund' ? 'To credit' : p.method}, ${when(p.at, now)}`}
-          right={<T weight="bold" color={p.type === 'refund' ? color.green : color.ink}>{`${paymentSign(p.type) > 0 ? '+' : '−'}${taka(p.amount)}`}</T>} />
+          right={<T weight="bold" color={p.type === 'refund' ? color.ivory : color.text}>{`${paymentSign(p.type) > 0 ? '+' : '−'}${taka(p.amount)}`}</T>} />
       ))}
       {list.length === 0 && <Empty title="No payments yet" body="Deposits, shares and refunds are listed here." />}
     </Screen>

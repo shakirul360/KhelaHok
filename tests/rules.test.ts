@@ -6,10 +6,16 @@ import {
 } from '@/domain/engine';
 import { seed } from '@/data/seed';
 import { DAY, HOUR, hourOf, startOfDay, weekday } from '@/domain/time';
-import type { State } from '@/domain/types';
+import type { Pitch, State, Venue } from '@/domain/types';
 
 const NOW = Date.UTC(2026, 11, 24, 6); // noon in Dhaka
 let s: State;
+
+// The rules are tested on their own turfs, so changing real ones can't break them.
+const venue = (id: string, v: Partial<Venue>): Venue => ({ id, name: id, area: '', address: '', sample: true, cutoffHours: 48, deposit: 800, depositCutPct: 25, ...v });
+const pitch = (id: string, venueId: string, side: Pitch['side'], peakPrice: number): Pitch => ({ id, venueId, name: id, side, surface: '', basePrice: 2200, peakPrice });
+const VENUES = { v1: venue('v1', {}), v2: venue('v2', { cutoffHours: 72, deposit: 1000, depositCutPct: 50 }) };
+const PITCHES = { p2: pitch('p2', 'v1', 5, 3000), p3: pitch('p3', 'v2', 7, 4800) };
 
 /** First free evening slot on a pitch, `days` or more ahead. */
 function free(state: State, pitch: string, days: number) {
@@ -29,7 +35,7 @@ const joinMany = (st: State, g: string, n: number, now = NOW) =>
 beforeEach(() => {
   s = seed(NOW);
   // An empty calendar, so sample games don't mix with the players under test.
-  s = { ...s, bookings: {}, games: {}, participations: [], me: 'me', users: { ...s.users, me: { id: 'me', name: 'Me', phone: '', area: 'Mirpur', position: 'Anywhere', ratings: [] } } };
+  s = { ...s, venues: VENUES, pitches: PITCHES, bookings: {}, games: {}, participations: [], me: 'me', users: { ...s.users, me: { id: 'me', name: 'Me', phone: '', area: 'Mirpur', position: 'Anywhere', ratings: [] } } };
 });
 
 describe('booking', () => {

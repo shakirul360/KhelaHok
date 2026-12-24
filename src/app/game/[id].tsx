@@ -7,8 +7,9 @@ import {
 import { clock, dateLabel, deadline, relativeDay, span } from '@/domain/time';
 import { PitchMap } from '@/ui/art';
 import { statusText } from '@/ui/game-row';
-import { Button, Fact, H, Initials, LinkText, Muted, Note, Row, Screen, T } from '@/ui/kit';
-import { color, space } from '@/ui/theme';
+import { Button, Fact, H, Initials, LinkText, Marker, Muted, Note, Row, Screen, T } from '@/ui/kit';
+import { LEAN, color, space } from '@/ui/theme';
+import { VenueMap } from '@/ui/venue-map';
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,7 +38,7 @@ export default function GameScreen() {
     // Links only make sense once games live on a server at a public address.
     const site = process.env.EXPO_PUBLIC_SITE_URL;
     const link = site ? `\n${site}/game/${id}` : '';
-    const message = `খেলা হোক ${dateLabel(b.start)}, ${clock(b.start)} at ${venue.name}, ${venue.area}. ${left} ${left === 1 ? 'place' : 'places'} left, ${taka(game.share)} each.${link}`;
+    const message = `খেলা হোক! ${dateLabel(b.start)}, ${clock(b.start)} at ${venue.name}${venue.area ? `, ${venue.area}` : ''}. ${left} ${left === 1 ? 'place' : 'places'} left, ${taka(game.share)} each.${link}`;
     try {
       if (Platform.OS === 'web' && !navigator.share) {
         await navigator.clipboard.writeText(message);
@@ -75,20 +76,21 @@ export default function GameScreen() {
   }
 
   return (
-    <Screen title={`${venue.name}, ${venue.area}`} footer={action} flush>
-      <PitchMap side={pitch.side} names={names} max={game.max} />
-      <View style={{ paddingHorizontal: space, paddingTop: 18 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <T weight="medium">{relativeDay(b.start, now)}</T>
-            <T size={40} weight="heavy" color={color.green}>{clock(b.start)}</T>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <T weight="medium">Your share</T>
-            <T size={32} weight="heavy">{taka(game.share)}</T>
-          </View>
+    <Screen title={venue.name} footer={action} flush>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingHorizontal: space, paddingTop: 10, paddingBottom: 18 }}>
+        <Marker height={52} width={20} />
+        <View style={{ flex: 1 }}>
+          <T weight="caps" size={15}>{relativeDay(b.start, now)}</T>
+          <T size={38} weight="slab" color={color.text} style={{ lineHeight: 42 }}>{clock(b.start)}</T>
         </View>
-
+        <View style={{ paddingHorizontal: 20, paddingVertical: 6, alignItems: 'flex-end' }}>
+          <View style={{ position: 'absolute', top: 0, bottom: 0, left: 4, right: 4, backgroundColor: color.ivory, transform: [{ skewX: LEAN }] }} />
+          <T size={14} weight="medium" color={color.onIvory} style={{ lineHeight: 17 }}>Your share</T>
+          <T size={27} weight="slab" color={color.onIvory} style={{ lineHeight: 32 }}>{taka(game.share)}</T>
+        </View>
+      </View>
+      <PitchMap side={pitch.side} names={names} max={game.max} />
+      <View style={{ paddingHorizontal: space, paddingTop: 4 }}>
         {game.status === 'covering' && (
           <Note tone="warn">{`${taka(gap(state, game))} is still missing. Paid players have ${span((game.coverUntil ?? now) - now)} to cover it, or the game is cancelled and players are refunded.`}</Note>
         )}
@@ -106,10 +108,10 @@ export default function GameScreen() {
           {live && game.status === 'open' && <Fact label="Goes ahead if" value={paid.length >= game.min ? `Enough paid, ${paid.length} of ${game.min}` : `${game.min} pay by ${deadline(b.cutoffAt)}`} />}
           {game.status !== 'open' && <Fact label="Status" value={statusText(game.status)} />}
           {live && !hosting && <Fact label="Full refund until" value={beforeCutoff ? deadline(b.cutoffAt) : 'Deadline passed'} />}
-          <Fact label="Pitch" value={`${pitch.name}, ${pitch.side}-a-side`} />
-          <Fact label="Address" value={venue.address} />
-          <Fact label="Turf price" value={taka(b.price)} />
+          <Fact label="Format" value={`${pitch.side}v${pitch.side}`} />
+          <Fact label="Turf price" value={`${taka(b.price)}${venue.sample ? ' (sample)' : ''}`} />
         </View>
+        <VenueMap venue={venue} />
 
         <H>Players</H>
         <Row
@@ -124,7 +126,7 @@ export default function GameScreen() {
 
         {live && hosting && game.status === 'open' && beforeCutoff && (
           <LinkText
-            label="Cancel this game" tint={color.ink}
+            label="Cancel this game" tint={color.text}
             onPress={() => confirm({
               title: 'Cancel this game?', yes: 'Cancel game', no: 'Keep it',
               body: `The turf keeps ${taka(b.depositCut)} of your deposit. The rest goes to your credit, and players get their shares back in full.`,
@@ -134,7 +136,7 @@ export default function GameScreen() {
         )}
         {live && hosting && !beforeCutoff && <Muted style={{ marginTop: 14 }}>The cancellation deadline has passed, so this booking can’t be cancelled.</Muted>}
         {live && !hosting && mine && ['requested', 'accepted', 'confirmed', 'invited'].includes(mine.status) && (
-          <LinkText label={{ requested: 'Withdraw request', invited: 'Decline invitation' }[mine.status as string] ?? 'Leave game'} tint={color.ink} onPress={leave} />
+          <LinkText label={{ requested: 'Withdraw request', invited: 'Decline invitation' }[mine.status as string] ?? 'Leave game'} tint={color.text} onPress={leave} />
         )}
       </View>
     </Screen>

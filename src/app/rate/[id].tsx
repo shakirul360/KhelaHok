@@ -38,7 +38,7 @@ export default function Rate() {
                 key={n} accessibilityRole="button" accessibilityLabel={`${n} ${n === 1 ? 'star' : 'stars'} for ${state.users[p].name}`} onPress={() => setScores({ ...scores, [p]: n })}
                 style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
               >
-                <Icon name={n <= (scores[p] ?? 0) ? 'star' : 'star-outline'} size={32} tint={color.green} />
+                <Icon name={n <= (scores[p] ?? 0) ? 'star' : 'star-outline'} size={32} tint={color.ivory} />
               </Pressable>
             ))}
           </View>

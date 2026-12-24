@@ -1,31 +1,32 @@
 /**
- * Sample data. The venues, prices and people are invented; only the areas of
- * Dhaka are real. A server replaces this file later.
+ * Sample data. The people, games and tournaments are invented. A server
+ * replaces this file later.
  */
 import { slotId, shareFor, slotsOn } from '@/domain/engine';
 import { DAY, HOUR, startOfDay } from '@/domain/time';
 import type { Booking, Game, Participation, Pitch, State, Tournament, User, Venue } from '@/domain/types';
 
-export const AREAS = ['Bashundhara', 'Uttara', 'Mirpur', 'Banani', 'Dhanmondi', 'Mohammadpur', 'Badda', 'Khilgaon'];
+export const AREAS = ['Bashundhara', 'Matikata', 'Uttara', 'Mirpur', 'Banani', 'Dhanmondi', 'Mohammadpur', 'Badda', 'Khilgaon'];
 
-const venues: Venue[] = [
-  { id: 'v1', name: 'Shapla Turf', area: 'Bashundhara', address: 'Block J, Bashundhara R/A', about: 'Two covered pitches with changing rooms and parking.', cutoffHours: 48, deposit: 800, depositCutPct: 25 },
-  { id: 'v2', name: 'Gallery Seven', area: 'Uttara', address: 'Sector 13, Uttara', about: 'Full seven-a-side pitch with a small stand along one side.', cutoffHours: 72, deposit: 1000, depositCutPct: 50 },
-  { id: 'v3', name: 'Mirpur Goal Ghor', area: 'Mirpur', address: 'Section 11, Mirpur', about: 'Rooftop five-a-side. Bibs and a match ball are included.', cutoffHours: 48, deposit: 500, depositCutPct: 25 },
-  { id: 'v4', name: 'Lakeside Football', area: 'Dhanmondi', address: 'Road 8A, Dhanmondi', about: 'Outdoor pitch beside the lake. Floodlit until midnight.', cutoffHours: 48, deposit: 600, depositCutPct: 50 },
-  { id: 'v5', name: 'Nodi Arena', area: 'Badda', address: 'United City, Badda', about: 'Three pitches, showers and a tea stall that stays open late.', cutoffHours: 72, deposit: 800, depositCutPct: 25 },
+/**
+ * The turfs are real. Names, formats and areas come from Leeon, and pins from
+ * Google Maps links Leeon sent. PRICES ARE PLACEHOLDERS: change `price` here.
+ * Deposits, cutoffs and free times are samples too, until each turf confirms.
+ */
+const TURFS: { id: string; name: string; side: Pitch['side']; price: number; area: string; address: string; pin?: Venue['pin'] }[] = [
+  { id: 'stadium', name: 'The Stadium', side: 6, price: 4000, area: 'Bashundhara', address: 'Block F, Bashundhara' },
+  { id: 'jaff', name: 'JAFF', side: 5, price: 5000, area: 'Bashundhara', address: 'Block A, Bashundhara', pin: { lat: 23.8113056, lng: 90.4243255 } },
+  { id: 'basundhara', name: 'Basundhara Arena', side: 7, price: 5000, area: 'Bashundhara', address: 'Bashundhara', pin: { lat: 23.8239025, lng: 90.4699552 } },
+  { id: 'grill', name: 'Sports Grill', side: 7, price: 5000, area: 'Bashundhara', address: 'Block G, Road 9, Bashundhara', pin: { lat: 23.8252991, lng: 90.4371736 } },
+  { id: 'volta', name: 'Club Volta', side: 5, price: 4000, area: 'Matikata', address: 'Matikata Main Road', pin: { lat: 23.8205219, lng: 90.3867209 } },
 ];
 
-const pitches: Pitch[] = [
-  { id: 'p1', venueId: 'v1', name: 'Pitch 1', side: 6, surface: 'Covered turf', basePrice: 2800, peakPrice: 3800 },
-  { id: 'p2', venueId: 'v1', name: 'Pitch 2', side: 5, surface: 'Covered turf', basePrice: 2200, peakPrice: 3000 },
-  { id: 'p3', venueId: 'v2', name: 'Main pitch', side: 7, surface: 'Outdoor turf', basePrice: 3500, peakPrice: 4800 },
-  { id: 'p4', venueId: 'v3', name: 'Rooftop', side: 5, surface: 'Rooftop turf', basePrice: 1800, peakPrice: 2600 },
-  { id: 'p5', venueId: 'v4', name: 'Lake pitch', side: 6, surface: 'Outdoor turf', basePrice: 2600, peakPrice: 3600 },
-  { id: 'p6', venueId: 'v5', name: 'Padma', side: 7, surface: 'Outdoor turf', basePrice: 3200, peakPrice: 4400 },
-  { id: 'p7', venueId: 'v5', name: 'Meghna', side: 5, surface: 'Outdoor turf', basePrice: 2000, peakPrice: 2800 },
-  { id: 'p8', venueId: 'v5', name: 'Jamuna', side: 5, surface: 'Outdoor turf', basePrice: 2000, peakPrice: 2800 },
-];
+const venues: Venue[] = TURFS.map(({ id, name, area, address, pin }) => ({
+  id, name, area, address, pin, sample: true, cutoffHours: 48, deposit: 500, depositCutPct: 25,
+}));
+const pitches: Pitch[] = TURFS.map(({ id, side, price }) => ({
+  id: `${id}-1`, venueId: id, name: `${side}v${side} pitch`, side, surface: '', basePrice: price, peakPrice: price,
+}));
 
 const people: [string, User['position'], string][] = [
   ['Tanvir Hasan', 'Midfielder', 'Bashundhara'], ['Rakib Chowdhury', 'Forward', 'Uttara'], ['Nabila Karim', 'Defender', 'Banani'],
@@ -46,7 +47,7 @@ export function seed(now: number): State {
   });
 
   const s: State = {
-    version: 1, me: null, clockOffset: 0, nextId: 1000, users,
+    version: 2, me: null, clockOffset: 0, nextId: 1000, users,
     venues: Object.fromEntries(venues.map((v) => [v.id, v])), pitches: Object.fromEntries(pitches.map((p) => [p.id, p])),
     bookings: {}, games: {}, participations: [], payments: [], ratings: [], teammates: ['u1', 'u4', 'u8', 'u10'],
     groups: [{ id: 'gr1', name: 'Friday regulars', memberIds: ['u1', 'u4', 'u8', 'u10'] }],
@@ -56,13 +57,13 @@ export function seed(now: number): State {
   const today = startOfDay(now);
   // pitch, days ahead, hour, host, paid players including the host, min, max, note
   const games: [string, number, number, number, number, number, number, string][] = [
-    ['p2', 1, 20, 1, 9, 8, 10, 'Friendly pace. Two keepers already sorted.'],
-    ['p4', 2, 18.5, 4, 7, 8, 10, 'We play short passing. Beginners welcome.'],
-    ['p3', 4, 20, 2, 9, 12, 14, 'Need two defenders and a keeper.'],
-    ['p5', 5, 17, 5, 6, 10, 12, 'Office side with places to fill.'],
-    ['p1', 5, 21.5, 8, 10, 10, 12, 'Bring one light and one dark shirt.'],
-    ['p7', 6, 20, 6, 4, 8, 10, 'New group in Badda. Come and say hello.'],
-    ['p6', 8, 18.5, 14, 11, 12, 14, 'Fast game. Boots with studs are not allowed.'],
+    ['jaff-1', 1, 20, 1, 9, 8, 10, 'Friendly pace. Two keepers already sorted.'],
+    ['volta-1', 2, 18.5, 4, 7, 8, 10, 'We play short passing. Beginners welcome.'],
+    ['basundhara-1', 4, 20, 2, 9, 12, 14, 'Need two defenders and a keeper.'],
+    ['stadium-1', 5, 17, 5, 6, 10, 12, 'Office side with places to fill.'],
+    ['stadium-1', 5, 21.5, 8, 10, 10, 12, 'Bring one light and one dark shirt.'],
+    ['jaff-1', 6, 20, 6, 4, 8, 10, 'New group. Come and say hello.'],
+    ['grill-1', 8, 18.5, 14, 11, 12, 14, 'Fast game. Bring shin pads.'],
   ];
   games.forEach(([pitchId, ahead, hour, host, paid, min, max, note], i) => {
     const pitch = s.pitches[pitchId];
@@ -94,8 +95,8 @@ export function seed(now: number): State {
   });
 
   const tournaments: Tournament[] = [
-    { id: 't1', venueId: 'v2', name: 'Uttara Winter Sevens', startsAt: today + 16 * DAY + 9 * HOUR, fee: 6000, side: 7, maxTeams: 12, deadline: today + 12 * DAY + 20 * HOUR, about: 'One-day knockout. The venue makes the draw the evening before.' },
-    { id: 't2', venueId: 'v5', name: 'Nodi Cup Fives', startsAt: today + 24 * DAY + 15 * HOUR, fee: 4000, side: 5, maxTeams: 16, deadline: today + 20 * DAY + 20 * HOUR, about: 'Group games first, then knockouts, all in one afternoon.' },
+    { id: 't1', venueId: 'basundhara', name: 'Sample Sevens Cup', startsAt: today + 16 * DAY + 9 * HOUR, fee: 6000, side: 7, maxTeams: 12, deadline: today + 12 * DAY + 20 * HOUR, about: 'A made-up tournament, so you can try entering a team.' },
+    { id: 't2', venueId: 'jaff', name: 'Sample Fives Cup', startsAt: today + 24 * DAY + 15 * HOUR, fee: 4000, side: 5, maxTeams: 16, deadline: today + 20 * DAY + 20 * HOUR, about: 'A made-up tournament, so you can try entering a team.' },
   ];
   tournaments.forEach((t) => { s.tournaments[t.id] = t; });
   ['Sector 13 FC', 'Agargaon Athletic', 'Boro Bari Boys', 'Tongi Town', 'Hatirjheel Rovers', 'Kawran United', 'Nikunja XI', 'Old Dhaka Stars'].forEach((teamName, i) => {

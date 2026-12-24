@@ -15,9 +15,13 @@ export type CutoffHours = 48 | 72;
 export interface Venue {
   id: Id;
   name: string;
+  /** Empty until the venue confirms it. */
   area: string;
   address: string;
-  about: string;
+  /** Only set from a published position, never estimated. */
+  pin?: { lat: number; lng: number };
+  /** True while prices and rules are placeholders the venue hasn't given us. */
+  sample: boolean;
   cutoffHours: CutoffHours;
   /** Taka the host pays to hold a slot. */
   deposit: number;
@@ -189,7 +193,7 @@ export interface TournamentEntry {
 }
 
 export interface State {
-  version: 1;
+  version: 2;
   me: Id | null;
   /** Test builds can move time forward to try the cutoff rules. */
   clockOffset: number;

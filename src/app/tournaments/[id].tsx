@@ -28,8 +28,8 @@ export default function TournamentScreen() {
     >
       <T style={{ marginVertical: 14 }}>{t.about}</T>
       <Fact label="Starts" value={`${dateLabel(t.startsAt)}, ${clock(t.startsAt)}`} />
-      <Fact label="Where" value={`${state.venues[t.venueId].name}, ${state.venues[t.venueId].area}`} />
-      <Fact label="Format" value={`${t.side}-a-side`} />
+      <Fact label="Where" value={state.venues[t.venueId].name} />
+      <Fact label="Format" value={`${t.side}v${t.side}`} />
       <Fact label="Entry fee" value={`${taka(t.fee)} a team`} />
       <Fact label="Entries close" value={deadline(t.deadline)} />
       {mine && <Note>{`${mine.teamName} is entered with ${new Set([mine.captainId, ...mine.memberIds]).size} players. The turf will post the draw before the first game.`}</Note>}

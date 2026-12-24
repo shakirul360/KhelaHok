@@ -2,7 +2,7 @@ import { Pressable, ScrollView } from 'react-native';
 import { useStore } from '@/data/store';
 import { DAY, dateLabel, dayNumber, monthName, shortDay, startOfDay } from '@/domain/time';
 import { T } from './kit';
-import { color, radius, space } from './theme';
+import { color, space } from './theme';
 
 export function DayStrip({ value, onChange, days = 21 }: { value: number; onChange: (day: number) => void; days?: number }) {
   const { now } = useStore();
@@ -17,11 +17,11 @@ export function DayStrip({ value, onChange, days = 21 }: { value: number; onChan
         return (
           <Pressable
             key={d} accessibilityRole="button" accessibilityLabel={dateLabel(d)} accessibilityState={{ selected: on }} onPress={() => onChange(d)}
-            style={{ width: 58, paddingVertical: 8, borderRadius: radius, alignItems: 'center', backgroundColor: on ? color.green : color.mist }}
+            style={{ width: 58, paddingVertical: 8, alignItems: 'center', backgroundColor: on ? color.red : color.surface }}
           >
-            <T size={14} weight="medium" color={on ? color.white : color.muted}>{d === today ? 'Today' : shortDay(d)}</T>
-            <T size={22} weight="heavy" color={on ? color.white : color.ink}>{dayNumber(d)}</T>
-            <T size={13} color={on ? color.white : color.muted}>{monthName(d)}</T>
+            <T size={14} weight="medium" color={on ? color.text : color.muted}>{d === today ? 'Today' : shortDay(d)}</T>
+            <T size={22} weight="slab" color={color.text}>{dayNumber(d)}</T>
+            <T size={13} color={on ? color.text : color.muted}>{monthName(d)}</T>
           </Pressable>
         );
       })}

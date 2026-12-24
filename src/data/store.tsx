@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RuleError, notify, tick, type HostGame } from '@/domain/engine';
 import type { Id, State, User } from '@/domain/types';
 import { Button, T } from '@/ui/kit';
-import { color, radius, space } from '@/ui/theme';
+import { color, space } from '@/ui/theme';
 import { samplePlayersReply, welcomeInvite } from './demo';
 import { seed } from './seed';
 
-const KEY = 'football-app/v1';
+const KEY = 'khelahok/v3';
 
 export type Draft = HostGame & { slotId: Id; weeks: number; breaks: number[]; inviteIds: Id[] };
 interface Confirm { title: string; body: string; yes: string; no?: string; onYes: () => void }
@@ -61,7 +61,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY).catch(() => null).then((raw) => {
       const saved = raw ? (JSON.parse(raw) as State) : null;
-      const s = saved?.version === 1 ? saved : seed(Date.now());
+      const s = saved?.version === 2 ? saved : seed(Date.now());
       save(tick(s, Date.now() + s.clockOffset));
     });
     const beat = setInterval(() => {
@@ -102,7 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => save(seed(Date.now())), [save]);
 
-  if (!state) return <View style={{ flex: 1, backgroundColor: color.green }} />;
+  if (!state) return <View style={{ flex: 1, backgroundColor: color.night }} />;
   // The beat above redraws every few seconds, which keeps this clock moving.
   const now = Date.now() + state.clockOffset;
   const me = state.users[state.me ?? ''];
@@ -112,15 +112,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       {children}
       {!!message && (
         <View pointerEvents="none" style={{ position: 'absolute', left: space, right: space, bottom: inset.bottom + 96, alignItems: 'center' }}>
-          <View accessibilityLiveRegion="polite" style={{ backgroundColor: color.ink, borderRadius: radius, paddingHorizontal: 16, paddingVertical: 12 }}>
-            <T size={15} weight="medium" color={color.white}>{message}</T>
+          <View accessibilityLiveRegion="polite" style={{ backgroundColor: color.ivory, paddingHorizontal: 16, paddingVertical: 12 }}>
+            <T size={15} weight="medium" color={color.onIvory}>{message}</T>
           </View>
         </View>
       )}
       <Modal visible={!!asking} transparent animationType="fade" onRequestClose={() => setAsking(null)}>
         <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
-          <Pressable accessibilityLabel="Close" onPress={() => setAsking(null)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,30,22,0.55)' }} />
-          <View style={{ width: '100%', maxWidth: 440, backgroundColor: color.white, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: space, paddingBottom: inset.bottom + space, gap: 10 }}>
+          <Pressable accessibilityLabel="Close" onPress={() => setAsking(null)} style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,8,5,0.72)' }} />
+          <View style={{ width: '100%', maxWidth: 440, backgroundColor: color.surface, borderTopWidth: 3, borderColor: color.red, padding: space, paddingBottom: inset.bottom + space, gap: 10 }}>
             <T size={20} weight="bold">{asking?.title}</T>
             <T color={color.muted} style={{ marginBottom: 8 }}>{asking?.body}</T>
             <Button label={asking?.yes ?? ''} onPress={() => { asking?.onYes(); setAsking(null); }} />

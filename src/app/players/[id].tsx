@@ -67,7 +67,7 @@ export default function Players() {
             sub={p.status === 'confirmed' && !hosting ? about(p.userId) : paidNote}
             right={self ? <View /> : (
               <LinkText
-                label={state.teammates.includes(u.id) ? 'Teammate' : 'Add teammate'} tint={state.teammates.includes(u.id) ? color.muted : color.green}
+                label={state.teammates.includes(u.id) ? 'Teammate' : 'Add teammate'} tint={state.teammates.includes(u.id) ? color.muted : color.ivory}
                 onPress={() => !state.teammates.includes(u.id) && act((s) => toggleTeammate(s, u.id), `${u.name} is now a teammate.`)}
               />
             )}

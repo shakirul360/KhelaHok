@@ -1,25 +1,37 @@
-/** Colours come from the flag and the national shirt; the ground stays white like the home kit. */
+/**
+ * Night on a neighbourhood pitch: deep green for the ground, warm ivory for
+ * light, and flag red for the one thing that is selected or urgent.
+ */
 export const color = {
-  green: '#006A4E',
-  deep: '#00402F',
-  pitch: '#0B7A5B',
-  red: '#E0243B',
-  ink: '#0C1F18',
-  muted: '#55675F',
-  line: '#D6E1DC',
-  mist: '#EDF4F1',
-  white: '#FFFFFF',
-  amber: '#8A4B00',
-  amberSoft: '#FFF1DC',
+  night: '#04140E',
+  surface: '#0C261C',
+  line: '#23453A',
+  green: '#0B6B4B',
+  greenDark: '#095C40',
+  ivory: '#F3E9D0',
+  ivoryDeep: '#CFC09A',
+  /** Text on ivory. */
+  onIvory: '#0A2A1E',
+  text: '#F7F2E4',
+  muted: '#A8B9AF',
+  red: '#D21F36',
+  /** Red that stays readable as small text on night. */
+  redText: '#FF7A86',
 };
 
-/** Anek Bangla sets Bangla and English in one voice, so both can share a line. */
+/**
+ * Anek Bangla sets Bangla and English in one voice. The slab is for the
+ * selected item and kick-off times, the caps for menus and headings.
+ */
 export const font = {
   regular: 'AnekBangla_400Regular',
   medium: 'AnekBangla_500Medium',
   bold: 'AnekBangla_700Bold',
   heavy: 'AnekBangla_800ExtraBold',
+  slab: 'RobotoSlab_800ExtraBold',
+  caps: 'Archivo_800ExtraBold',
 };
 
 export const space = 20;
-export const radius = 10;
+/** Everything slanted leans the same way. */
+export const LEAN = '-16deg';

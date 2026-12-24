@@ -24,7 +24,7 @@ export default function Notifications() {
           onPress={() => { read(n.id); if (n.href) router.push(n.href as '/'); }}
           style={{ flexDirection: 'row', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderColor: color.line }}
         >
-          <Icon name={ICON[n.kind]} tint={color.green} />
+          <Icon name={ICON[n.kind]} tint={color.ivory} />
           <View style={{ flex: 1 }}>
             <T weight={n.read ? 'regular' : 'bold'}>{n.title}</T>
             <Muted>{n.body}</Muted>

@@ -5,8 +5,9 @@ import { useStore } from '@/data/store';
 import { slotsOn, taka } from '@/domain/engine';
 import { DAY, clock, startOfDay } from '@/domain/time';
 import { DayStrip } from '@/ui/day-strip';
+import { VenueMap } from '@/ui/venue-map';
 import { Fact, H, Muted, Row, Screen, T } from '@/ui/kit';
-import { color, radius } from '@/ui/theme';
+import { color } from '@/ui/theme';
 
 export default function VenueScreen() {
   const { id, day: dayParam } = useLocalSearchParams<{ id: string; day?: string }>();
@@ -19,12 +20,12 @@ export default function VenueScreen() {
 
   return (
     <Screen title={venue.name}>
-      <Muted style={{ marginVertical: 14 }}>{`${venue.address}. ${venue.about}`}</Muted>
+      <VenueMap venue={venue} />
+      <View style={{ height: 20 }} />
       <DayStrip value={day} onChange={setDay} />
       {pitches.map((p) => (
         <View key={p.id}>
           <H>{p.name}</H>
-          <Muted style={{ marginBottom: 10 }}>{`${p.side}-a-side, ${p.surface.toLowerCase()}`}</Muted>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {slotsOn(state, p.id, day, now).map((slot) => (
               <Pressable
@@ -34,9 +35,9 @@ export default function VenueScreen() {
                   setDraft({ slotId: slot.id, min: p.side * 2 - 2, max: p.side * 2, visibility: 'public', note: '', weeks: 1, breaks: [], inviteIds: [] });
                   router.push('/create');
                 }}
-                style={{ width: '31.5%', paddingVertical: 10, alignItems: 'center', borderRadius: radius, backgroundColor: slot.taken ? color.mist : color.white, borderWidth: 1.5, borderColor: slot.taken ? color.mist : color.green }}
+                style={{ width: '31.5%', paddingVertical: 10, alignItems: 'center', backgroundColor: slot.taken ? 'transparent' : color.surface, borderWidth: 1.5, borderColor: slot.taken ? color.line : color.ivory }}
               >
-                <T weight="bold" color={slot.taken ? color.muted : color.green} style={slot.taken && { textDecorationLine: 'line-through' }}>{clock(slot.start)}</T>
+                <T weight="bold" color={slot.taken ? color.muted : color.ivory} style={slot.taken && { textDecorationLine: 'line-through' }}>{clock(slot.start)}</T>
                 <Muted size={14}>{slot.taken ? 'Booked' : taka(slot.price)}</Muted>
               </Pressable>
             ))}
@@ -45,6 +46,7 @@ export default function VenueScreen() {
         </View>
       ))}
       <H>Booking rules here</H>
+      {venue.sample && <Muted style={{ marginBottom: 6 }}>{`Prices, free times and rules on this page are samples. ${venue.name} hasn’t confirmed them.`}</Muted>}
       <Fact label="Deposit" value={taka(venue.deposit)} />
       <Fact label="Host can cancel until" value={`${venue.cutoffHours} hours before kick-off`} />
       <Fact label="Kept if cancelled" value={taka((venue.deposit * venue.depositCutPct) / 100)} />

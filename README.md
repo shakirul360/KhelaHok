@@ -31,11 +31,14 @@ npm run typecheck
 | `src/data` | Sample data and storage on the device |
 | `tests` | Tests for the rules |
 
-To change the look, start with `src/ui/theme.ts`.
+To change the look, start with `src/ui/theme.ts`. The background is `src/ui/backdrop.tsx`.
+
+Maps come from OpenStreetMap, which needs no account. Directions open in Google Maps.
 
 ## What isn't real yet
 
-There is no server. Turfs, prices and players are samples, and everything you do is saved only in your own browser.
+There is no server. The five turfs are real, but their prices, free times and rules are placeholders
+(change them in `src/data/seed.ts`). Players, games and tournaments are made up, and everything you do is saved only in your own browser.
 No text messages are sent and no money moves. Sample players answer you on their own (`src/data/demo.ts`),
 and Profile, Test tools moves time forward so you can try the deadlines.
 

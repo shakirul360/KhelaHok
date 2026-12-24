@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AREAS } from '@/data/seed';
 import { useStore } from '@/data/store';
 import type { Position } from '@/domain/types';
-import { ShaplaBand } from '@/ui/art';
-import { Button, Chip, Chips, Field, LinkText, Muted, T } from '@/ui/kit';
+import { Backdrop } from '@/ui/backdrop';
+import { Button, Chip, Chips, Field, LinkText, Marker, Muted, T } from '@/ui/kit';
 import { color, space } from '@/ui/theme';
 
 export const POSITIONS: Position[] = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward', 'Anywhere'];
@@ -24,20 +24,19 @@ export default function SignIn() {
   const validPhone = /^1[3-9]\d{8}$/.test(digits);
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: color.white }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: color.night }}>
+      <Backdrop quiet={step !== 'phone'} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={{ backgroundColor: color.green, paddingTop: inset.top, overflow: 'hidden' }}>
-          <View style={{ height: step === 'phone' ? 300 : 150, justifyContent: 'center' }}>
-            {/* The flag: a red disc set a little left of centre on green. */}
-            <View style={{ position: 'absolute', left: '45%', marginLeft: step === 'phone' ? -110 : -52, width: step === 'phone' ? 220 : 104, aspectRatio: 1, borderRadius: 999, backgroundColor: color.red }} />
-            <T size={step === 'phone' ? 64 : 36} weight="heavy" color={color.white} style={{ textAlign: 'center' }}>খেলা হোক</T>
+        <View style={{ height: inset.top + (step === 'phone' ? 330 : 120), justifyContent: 'flex-end', paddingHorizontal: space, paddingBottom: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Marker height={step === 'phone' ? 54 : 32} width={step === 'phone' ? 22 : 15} />
+            <T size={step === 'phone' ? 54 : 32} weight="heavy" style={{ textShadowColor: color.night, textShadowRadius: 10, textShadowOffset: { width: 0, height: 2 } }}>খেলা হোক</T>
           </View>
-          <ShaplaBand height={30} />
         </View>
-        <View style={{ padding: space, paddingBottom: inset.bottom + space, flex: 1 }}>
+        <View style={{ padding: space, paddingBottom: inset.bottom + space, flex: 1, backgroundColor: step === 'phone' ? color.night : 'transparent' }}>
           {step === 'phone' && (
             <>
-              <T size={26} weight="bold">Find a game in Dhaka tonight</T>
+              <T size={24} weight="bold">Find a game in Dhaka tonight</T>
               <Muted size={16} style={{ marginTop: 4 }}>Book a turf, fill your team and split the cost.</Muted>
               <Field label="Mobile number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="01712 345678" />
               <Button style={{ marginTop: 20 }} label="Send code" disabled={!validPhone} onPress={() => setStep('code')} />
@@ -45,7 +44,7 @@ export default function SignIn() {
           )}
           {step === 'code' && (
             <>
-              <T size={26} weight="bold">Enter your code</T>
+              <T size={24} weight="bold">Enter your code</T>
               <Muted size={16} style={{ marginTop: 4 }}>{`This is a test version, so no message was sent to +880 ${digits}. Use ${TEST_CODE}.`}</Muted>
               <Field label="Four-digit code" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={4} autoComplete="one-time-code" />
               <Button
@@ -57,7 +56,7 @@ export default function SignIn() {
           )}
           {step === 'name' && (
             <>
-              <T size={26} weight="bold">What should players call you?</T>
+              <T size={24} weight="bold">What should players call you?</T>
               <Field label="Name" value={name} onChangeText={setName} autoComplete="name" placeholder="Your name" />
               <T size={15} weight="medium" style={{ marginTop: 18, marginBottom: 8 }}>Where do you usually play?</T>
               <Chips>{AREAS.map((a) => <Chip key={a} label={a} on={a === area} onPress={() => setArea(a)} />)}</Chips>

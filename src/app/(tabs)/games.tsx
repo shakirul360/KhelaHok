@@ -1,19 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '@/data/store';
 import { clock, dayName, weekday } from '@/domain/time';
 import { GameRow } from '@/ui/game-row';
-import { Button, Chip, Chips, Empty, H, Row, T } from '@/ui/kit';
-import { color, space } from '@/ui/theme';
+import { Button, Chip, Chips, Empty, H, Row, TabPage } from '@/ui/kit';
 
 type View_ = 'upcoming' | 'past' | 'cancelled';
 
 export default function MyGames() {
   const { state, now, me } = useStore();
   const router = useRouter();
-  const inset = useSafeAreaInsets();
   const [view, setView] = useState<View_>('upcoming');
   const mine = state.participations.filter((p) => p.userId === me.id).map((p) => ({ p, g: state.games[p.gameId], b: state.bookings[state.games[p.gameId].bookingId] }));
   const lost = (x: (typeof mine)[number]) => x.g.status === 'cancelled' || ['refused', 'withdrawn', 'cancelled'].includes(x.p.status);
@@ -22,8 +18,7 @@ export default function MyGames() {
     .sort((a, b) => (view === 'upcoming' ? a.b.start - b.b.start : b.b.start - a.b.start));
 
   return (
-    <ScrollView style={{ backgroundColor: color.white }} contentContainerStyle={{ paddingTop: inset.top + 14, paddingHorizontal: space, paddingBottom: 32 }}>
-      <T size={30} weight="heavy" accessibilityRole="header" style={{ marginBottom: 12 }}>My games</T>
+    <TabPage title="My games">
       <Chips>
         {([['upcoming', 'Upcoming'], ['past', 'Past'], ['cancelled', 'Cancelled']] as const).map(([k, l]) => <Chip key={k} label={l} on={view === k} onPress={() => setView(k)} />)}
       </Chips>
@@ -41,6 +36,6 @@ export default function MyGames() {
           onPress={() => router.push(`/weekly/${w.id}`)}
         />
       ))}
-    </ScrollView>
+    </TabPage>
   );
 }

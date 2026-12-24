@@ -89,7 +89,7 @@ export default function Pay() {
     <Screen title="Payment" footer={<Button label={`Pay ${taka(amount)}`} onPress={pay} />}>
       <View style={{ paddingVertical: 20 }}>
         <Muted size={17}>{title}</Muted>
-        <T size={48} weight="heavy" color={color.green}>{taka(amount)}</T>
+        <T size={48} weight="slab" color={color.ivory}>{taka(amount)}</T>
       </View>
       {facts.map(([l, v]) => <Fact key={l} label={l} value={v} />)}
       <Note tone={warn ? 'warn' : 'plain'}>{terms}</Note>
@@ -98,7 +98,7 @@ export default function Pay() {
         <Row
           key={m} title={m} sub={m === 'Credit' ? `${taka(credit)} available` : undefined} onPress={() => setMethod(m)}
           icon={{ bKash: 'cellphone', Nagad: 'cellphone', Card: 'credit-card-outline', Credit: 'wallet-outline' }[m] as 'cellphone'}
-          right={<Icon name={m === method ? 'radiobox-marked' : 'radiobox-blank'} tint={color.green} />}
+          right={<Icon name={m === method ? 'radiobox-marked' : 'radiobox-blank'} tint={color.ivory} />}
         />
       ))}
       <Muted style={{ marginTop: 14 }}>This is a test version. No money moves.</Muted>
