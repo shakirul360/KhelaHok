@@ -15,14 +15,9 @@ export default function Layout() {
   if (!ready && !failed) return null;
   return (
     <SafeAreaProvider>
-      {/* On a wide browser window the app keeps to a phone's width. */}
-      <View style={{ flex: 1, backgroundColor: '#020B08', alignItems: 'center' }}>
-        <View style={{ flex: 1, width: '100%', maxWidth: 440, backgroundColor: color.night, overflow: 'hidden' }}>
-          <StoreProvider>
-            <Screens />
-          </StoreProvider>
-        </View>
-      </View>
+      <StoreProvider>
+        <Screens />
+      </StoreProvider>
       <StatusBar style="light" />
     </SafeAreaProvider>
   );
@@ -30,29 +25,38 @@ export default function Layout() {
 
 function Screens() {
   const { state } = useStore();
-  const signedIn = !!state.me;
+  const playing = state.side === 'play' && !!state.me;
+  const atTurf = state.side === 'turf' && !!state.desk;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.night } }}>
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="game/[id]" />
-        <Stack.Screen name="players/[id]" />
-        <Stack.Screen name="rate/[id]" />
-        <Stack.Screen name="venue/[id]" />
-        <Stack.Screen name="create" />
-        <Stack.Screen name="pay" />
-        <Stack.Screen name="weekly/[id]" />
-        <Stack.Screen name="tournaments/index" />
-        <Stack.Screen name="tournaments/[id]" />
-        <Stack.Screen name="teammates" />
-        <Stack.Screen name="alerts" />
-        <Stack.Screen name="notifications" />
-        <Stack.Screen name="payments" />
-        <Stack.Screen name="test-tools" />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-    </Stack>
+    // On a wide browser window the player side keeps to a phone's width. A turf's desk uses it all.
+    <View style={{ flex: 1, backgroundColor: '#020B08', alignItems: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: playing ? 440 : undefined, backgroundColor: color.night, overflow: 'hidden' }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.night } }}>
+          <Stack.Protected guard={playing}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="game/[id]" />
+            <Stack.Screen name="players/[id]" />
+            <Stack.Screen name="rate/[id]" />
+            <Stack.Screen name="venue/[id]" />
+            <Stack.Screen name="create" />
+            <Stack.Screen name="pay" />
+            <Stack.Screen name="weekly/[id]" />
+            <Stack.Screen name="tournaments/index" />
+            <Stack.Screen name="tournaments/[id]" />
+            <Stack.Screen name="teammates" />
+            <Stack.Screen name="alerts" />
+            <Stack.Screen name="notifications" />
+            <Stack.Screen name="payments" />
+            <Stack.Screen name="test-tools" />
+          </Stack.Protected>
+          <Stack.Protected guard={atTurf}>
+            <Stack.Screen name="turf" />
+          </Stack.Protected>
+          <Stack.Protected guard={!playing && !atTurf}>
+            <Stack.Screen name="sign-in" />
+          </Stack.Protected>
+        </Stack>
+      </View>
+    </View>
   );
 }

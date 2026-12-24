@@ -6,8 +6,8 @@ import { dayName, hourClock } from '@/domain/time';
 import type { Pitch } from '@/domain/types';
 import { roomFor, savePitch, setKickOffs } from '@/domain/venue';
 import { Button, Chip, Chips, Field, H, LinkText, Muted, T } from '@/ui/kit';
-import { useOwner } from '../../store';
-import { Columns, Page } from '../../ui';
+import { useOwner } from '@/turf/store';
+import { Columns, Page } from '@/turf/ui';
 
 const number = (text: string) => Number(text.replace(/\D/g, ''));
 
@@ -15,9 +15,9 @@ export default function PitchPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, desk } = useOwner();
   const p = state.pitches[id];
-  if (!p || desk.role !== 'owner') return <Redirect href="/" />;
+  if (!p || desk.role !== 'owner') return <Redirect href="/turf" />;
   return (
-    <Page title={p.name} back="/settings" width={1040}>
+    <Page title={p.name} back="/turf/settings" width={1040}>
       <Columns main={<Times pitch={p} />} side={<Prices pitch={p} />} />
     </Page>
   );

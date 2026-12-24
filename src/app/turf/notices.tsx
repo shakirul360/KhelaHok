@@ -3,8 +3,8 @@ import { taka, collected } from '@/domain/engine';
 import { DAY, clock, dateLabel, relativeDay, startOfDay } from '@/domain/time';
 import { bookedBetween, closeDays, gameOf, postNotice, removeClosure, removeNotice } from '@/domain/venue';
 import { Button, Field, H, LinkText, Muted, Note, Row, Stepper } from '@/ui/kit';
-import { useOwner } from '../store';
-import { Columns, Page } from '../ui';
+import { useOwner } from '@/turf/store';
+import { Columns, Page } from '@/turf/ui';
 
 export default function Notices() {
   return (
@@ -66,7 +66,7 @@ function News() {
   return (
     <>
       <H style={{ marginTop: 10 }}>Tell players something</H>
-      <Muted>For players who have booked or played here. In this test version nothing is sent.</Muted>
+      <Muted>Players who have booked or played here see it in their notifications.</Muted>
       <Field label="Title" value={title} onChangeText={setTitle} placeholder="New lights on the pitch" />
       <Field label="Message" value={body} onChangeText={setBody} multiline placeholder="What players should know" />
       <Button

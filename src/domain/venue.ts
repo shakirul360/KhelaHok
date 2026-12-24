@@ -3,7 +3,7 @@
  * rules, every function takes the current state and returns a new one.
  */
 import {
-  RuleError, SLOT_LENGTH, closureOn, collected, entriesFor, getSlot, isActive, record, slotId, slotsOn, takeId, venueCancel,
+  RuleError, SLOT_LENGTH, closureOn, collected, entriesFor, getSlot, isActive, notify, record, slotId, slotsOn, takeId, taka, venueCancel,
 } from './engine';
 import { DAY, HOUR, monthStart, startOfDay } from './time';
 import type { Booking, Closure, CutoffHours, Id, Pitch, Slot, SlotEdit, Staff, State, Tournament, Venue } from './types';
@@ -117,7 +117,14 @@ export function bookedBetween(s: State, venueId: Id, from: number, to: number, n
 export function postNotice(s: State, venueId: Id, title: string, body: string, now: number): State {
   if (!title.trim()) refuse('Give the notice a title.');
   const [next, id] = takeId(s, 'vn');
-  return { ...next, venueNotices: [{ id, venueId, title: title.trim(), body: body.trim(), at: now }, ...(next.venueNotices ?? [])] };
+  const notice = { title: title.trim(), body: body.trim(), at: now };
+  const posted: State = { ...next, venueNotices: [{ ...notice, id, venueId }, ...(next.venueNotices ?? [])] };
+  const games = new Set(bookingsOf(s, venueId).map((b) => gameOf(s, b.id).id));
+  const players = new Set(s.participations.filter((p) => games.has(p.gameId) && p.status === 'confirmed').map((p) => p.userId));
+  bookingsOf(s, venueId).forEach((b) => players.add(b.hostId));
+  return [...players].reduce((st, userId) => notify(st, userId, {
+    ...notice, kind: 'venue', title: `${s.venues[venueId].name}: ${notice.title}`, href: `/venue/${venueId}`,
+  }), posted);
 }
 
 /** Close whole days. App bookings are cancelled with a full refund; phone bookings stay for the turf to call. */
@@ -205,6 +212,9 @@ export function cancelTournament(s: State, id: Id, now: number): State {
   let next = s;
   for (const e of entriesFor(s, id)) {
     next = record(next, { userId: e.captainId, type: 'refund', amount: t.fee, method: 'Credit', at: now, entryId: e.id, label: t.name });
+    next = notify(next, e.captainId, {
+      kind: 'venue', title: `${t.name} is cancelled`, body: `${taka(t.fee)} was added to your credit.`, at: now, href: '/payments',
+    });
   }
   const { [id]: _gone, ...tournaments } = next.tournaments;
   return { ...next, tournaments, entries: next.entries.filter((e) => e.tournamentId !== id) };

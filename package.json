@@ -40,8 +40,6 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "owner": "KHELAHOK_SITE=owner expo start --web --port 8082 --clear",
-    "build:owner": "KHELAHOK_SITE=owner expo export -p web --clear --output-dir dist/owner",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

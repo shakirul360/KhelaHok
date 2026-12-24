@@ -3,9 +3,9 @@ import { slotsOn, taka } from '@/domain/engine';
 import { DAY, MINUTE, clock, dateLabel, relativeDay, span, startOfDay, when } from '@/domain/time';
 import { bookingsOf, gameOf, pitchesOf, slotUse } from '@/domain/venue';
 import { Button, H, Muted, Row } from '@/ui/kit';
-import { SlotRow } from '../slot-row';
-import { useOwner } from '../store';
-import { Columns, Figure, Figures, Page } from '../ui';
+import { SlotRow } from '@/turf/slot-row';
+import { useOwner } from '@/turf/store';
+import { Columns, Figure, Figures, Page } from '@/turf/ui';
 
 export default function Today() {
   const { state, now, venue } = useOwner();
@@ -39,7 +39,7 @@ export default function Today() {
             <H>Today’s slots</H>
             {slots.map((slot) => <SlotRow key={slot.id} slot={slot} />)}
             {!slots.length && <Muted>You don’t offer any slots today.</Muted>}
-            <Button kind="plain" icon="calendar-month" label="Open the calendar" style={{ marginTop: 12 }} onPress={() => router.navigate('/calendar' as '/')} />
+            <Button kind="plain" icon="calendar-month" label="Open the calendar" style={{ marginTop: 12 }} onPress={() => router.navigate('/turf/calendar')} />
           </>
         )}
         side={(
@@ -47,7 +47,7 @@ export default function Today() {
             <H>Needs a look</H>
             {short.map(({ b, g, paid }) => (
               <Row
-                key={b.id} icon="account-alert" onPress={() => router.push(`/booking/${b.id}` as '/')}
+                key={b.id} icon="account-alert" onPress={() => router.push(`/turf/booking/${b.id}` as '/')}
                 title={`${state.users[g.hostId].name} is ${g.min - paid} ${g.min - paid === 1 ? 'player' : 'players'} short`}
                 sub={`${when(b.start, now)}. ${g.status === 'covering' ? `Players have ${span(g.coverUntil! - now)} to cover it` : `Decides in ${span(b.cutoffAt - now)}`}`}
               />
@@ -56,7 +56,7 @@ export default function Today() {
               const slot = slots.find((s) => s.id === e.slotId)!;
               return (
                 <Row
-                  key={e.slotId} icon="cash" onPress={() => router.push(`/slot/${encodeURIComponent(e.slotId)}` as '/')}
+                  key={e.slotId} icon="cash" onPress={() => router.push(`/turf/slot/${encodeURIComponent(e.slotId)}` as '/')}
                   title={`Collect ${taka(slot.price)} from ${e.name}`} sub={`Phone booking, ${clock(slot.start)}`}
                 />
               );
@@ -65,7 +65,7 @@ export default function Today() {
             <H>New bookings</H>
             {latest.map(({ b, g, paid, at }) => (
               <Row
-                key={b.id} icon="calendar-check" onPress={() => router.push(`/booking/${b.id}` as '/')}
+                key={b.id} icon="calendar-check" onPress={() => router.push(`/turf/booking/${b.id}` as '/')}
                 title={`${state.users[g.hostId].name}, ${relativeDay(b.start, now)} ${clock(b.start)}`}
                 sub={`Booked ${now - at < MINUTE ? 'just now' : `${span(now - at)} ago`}. ${paid} paid so far`}
               />

@@ -6,8 +6,8 @@ import { DAY, clock, dateLabel, monthName, monthStart } from '@/domain/time';
 import { monthMoney, type MoneyLine } from '@/domain/venue';
 import { Chip, Chips, H, Icon, Muted, Row, T } from '@/ui/kit';
 import { color } from '@/ui/theme';
-import { useOwner } from '../store';
-import { Columns, Figure, Figures, Page } from '../ui';
+import { useOwner } from '@/turf/store';
+import { Columns, Figure, Figures, Page } from '@/turf/ui';
 
 const WHAT: Record<MoneyLine['what'], string> = {
   played: 'Paid in the app', desk: 'Paid at the turf', kept: 'Kept from a cancelled deposit', entries: 'Tournament entries',
@@ -25,7 +25,7 @@ export default function Earnings() {
   const router = useRouter();
   const [month, setMonth] = useState(monthStart(now));
   const [filter, setFilter] = useState(0);
-  if (desk.role !== 'owner') return <Redirect href="/" />;
+  if (desk.role !== 'owner') return <Redirect href="/turf" />;
   const { lines, sum } = monthMoney(state, venue.id, month, now);
   const shown = lines.filter((x) => FILTERS[filter].what.includes(x.what));
   const step = (to: number, icon: 'chevron-left' | 'chevron-right', label: string) => (
@@ -33,7 +33,7 @@ export default function Earnings() {
       <Icon name={icon} size={28} tint={color.ivory} />
     </Pressable>
   );
-  const open = (x: MoneyLine) => (x.bookingId ? `/booking/${x.bookingId}` : x.slotId ? `/slot/${encodeURIComponent(x.slotId)}` : `/tournaments/${x.key}`);
+  const open = (x: MoneyLine) => (x.bookingId ? `/turf/booking/${x.bookingId}` : x.slotId ? `/turf/slot/${encodeURIComponent(x.slotId)}` : `/turf/tournaments/${x.key}`);
 
   return (
     <Page

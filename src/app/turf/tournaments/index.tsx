@@ -4,8 +4,8 @@ import { entriesFor, taka } from '@/domain/engine';
 import { DAY, HOUR, dateLabel, deadline, startOfDay } from '@/domain/time';
 import { addTournament, pitchesOf } from '@/domain/venue';
 import { Button, Empty, Fact, Field, H, Muted, Row, Stepper } from '@/ui/kit';
-import { useOwner } from '../../store';
-import { Page } from '../../ui';
+import { useOwner } from '@/turf/store';
+import { Page } from '@/turf/ui';
 
 export default function Tournaments() {
   const { state, now, venue } = useOwner();
@@ -17,7 +17,7 @@ export default function Tournaments() {
       <Muted size={16}>Teams enter and pay in the app. You run the draw and the matches yourself.</Muted>
       {list.map((t) => (
         <Row
-          key={t.id} icon="trophy" title={t.name} onPress={() => router.push(`/tournaments/${t.id}` as '/')}
+          key={t.id} icon="trophy" title={t.name} onPress={() => router.push(`/turf/tournaments/${t.id}` as '/')}
           sub={`${dateLabel(t.startsAt)}. ${entriesFor(state, t.id).length} of ${t.maxTeams} teams, ${taka(t.fee)} each${now >= t.deadline ? '. Entries closed' : ''}`}
         />
       ))}

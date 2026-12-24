@@ -3,8 +3,8 @@ import { clock, dayName, relativeDay, weekday } from '@/domain/time';
 import type { Id, Slot } from '@/domain/types';
 import { regularSlots } from '@/domain/venue';
 import { Empty, H, Muted, Row } from '@/ui/kit';
-import { useOwner } from '../store';
-import { Page } from '../ui';
+import { useOwner } from '@/turf/store';
+import { Page } from '@/turf/ui';
 
 export default function Regulars() {
   const { state, now, venue } = useOwner();
@@ -27,7 +27,7 @@ export default function Regulars() {
         <Row
           key={w.id} icon="calendar-sync" title={title(state.users[w.hostId].name, next[0])}
           sub={`${line(next)}${w.breaks.length + dropped ? `. ${w.breaks.length + dropped} skipped or cancelled` : ''}`}
-          onPress={() => router.push(`/booking/${next[0].id}` as '/')}
+          onPress={() => router.push(`/turf/booking/${next[0].id}` as '/')}
         />
       ))}
       {!app.length && <Muted>No weekly bookings from the app right now.</Muted>}
@@ -35,7 +35,7 @@ export default function Regulars() {
       {phone.map((next) => (
         <Row
           key={next[0].id} icon="phone" title={title(state.slotEdits![next[0].id].name!, next[0])} sub={line(next)}
-          onPress={() => router.push(`/slot/${encodeURIComponent(next[0].id)}` as '/')}
+          onPress={() => router.push(`/turf/slot/${encodeURIComponent(next[0].id)}` as '/')}
         />
       ))}
       {!phone.length && <Empty title="No phone regulars yet" body="Pick a free slot in the calendar, choose Mark as booked, and repeat it for 4 or 8 weeks." />}

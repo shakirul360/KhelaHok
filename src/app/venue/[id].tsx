@@ -4,6 +4,8 @@ import { Pressable, View } from 'react-native';
 import { useStore } from '@/data/store';
 import { slotsOn, taka } from '@/domain/engine';
 import { DAY, clock, startOfDay } from '@/domain/time';
+import type { Slot } from '@/domain/types';
+import { slotUse } from '@/domain/venue';
 import { DayStrip } from '@/ui/day-strip';
 import { VenueMap } from '@/ui/venue-map';
 import { Fact, H, Muted, Row, Screen, T } from '@/ui/kit';
@@ -16,6 +18,7 @@ export default function VenueScreen() {
   const [day, setDay] = useState(Math.max(startOfDay(now), Number(dayParam) || startOfDay(now) + DAY));
   const venue = state.venues[id];
   if (!venue) return <Screen title="Turf not found"><Muted style={{ marginTop: 20 }}>This turf isn’t listed any more.</Muted></Screen>;
+  const label = (slot: Slot) => (!slot.taken ? taka(slot.price) : slotUse(state, slot).kind === 'closed' ? 'Closed' : 'Booked');
   const pitches = Object.values(state.pitches).filter((p) => p.venueId === id);
 
   return (
@@ -30,7 +33,7 @@ export default function VenueScreen() {
             {slotsOn(state, p.id, day, now).map((slot) => (
               <Pressable
                 key={slot.id} accessibilityRole="button" accessibilityState={{ disabled: slot.taken }} disabled={slot.taken}
-                accessibilityLabel={`${clock(slot.start)}, ${slot.taken ? 'booked' : taka(slot.price)}`}
+                accessibilityLabel={`${clock(slot.start)}, ${label(slot)}`}
                 onPress={() => {
                   setDraft({ slotId: slot.id, min: p.side * 2 - 2, max: p.side * 2, visibility: 'public', note: '', weeks: 1, breaks: [], inviteIds: [] });
                   router.push('/create');
@@ -38,7 +41,7 @@ export default function VenueScreen() {
                 style={{ width: '31.5%', paddingVertical: 10, alignItems: 'center', backgroundColor: slot.taken ? 'transparent' : color.surface, borderWidth: 1.5, borderColor: slot.taken ? color.line : color.ivory }}
               >
                 <T weight="bold" color={slot.taken ? color.muted : color.ivory} style={slot.taken && { textDecorationLine: 'line-through' }}>{clock(slot.start)}</T>
-                <Muted size={14}>{slot.taken ? 'Booked' : taka(slot.price)}</Muted>
+                <Muted size={14}>{label(slot)}</Muted>
               </Pressable>
             ))}
           </View>

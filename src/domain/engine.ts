@@ -79,6 +79,8 @@ export function slotTaken(s: State, id: Id) {
   if (edit) return edit !== 'open';
   // A slot freed by a cancellation in the app is genuinely open again.
   if (Object.values(s.bookings).some((b) => b.slotId === id)) return false;
+  // Once a turf runs its own calendar, only what it marked is taken.
+  if (s.staff?.some((x) => x.venueId === s.pitches[pitchId].venueId)) return false;
   // Sample data: stands in for phone and walk-in bookings the venue marked.
   return hash(id) % 100 < 38;
 }

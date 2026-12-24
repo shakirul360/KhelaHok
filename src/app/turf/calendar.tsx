@@ -7,9 +7,9 @@ import type { Slot } from '@/domain/types';
 import { pitchesOf, weekFill, type SlotUse } from '@/domain/venue';
 import { Chip, Chips, H, Muted, T } from '@/ui/kit';
 import { color } from '@/ui/theme';
-import { SlotRow } from '../slot-row';
-import { useOwner } from '../store';
-import { Page, WeekBar, describe, useColour, useWide } from '../ui';
+import { SlotRow } from '@/turf/slot-row';
+import { useOwner } from '@/turf/store';
+import { Page, WeekBar, describe, useColour, useWide } from '@/turf/ui';
 
 const Key = () => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 4, marginVertical: 14 }}>

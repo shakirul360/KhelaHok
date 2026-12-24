@@ -258,9 +258,17 @@ export interface State {
   weeklies: Weekly[];
   tournaments: Record<Id, Tournament>;
   entries: TournamentEntry[];
-  /** Kept by the turf owner website. Player data saved before it existed has none of these. */
+  /** Kept by the turf side. Player data saved before it existed has none of these. */
   slotEdits?: Record<Id, SlotEdit>;
   closures?: Closure[];
   venueNotices?: VenueNotice[];
   staff?: Staff[];
+  /** The number signed in on this device. */
+  phone?: string;
+  /** What the person came to do. They can switch at any time. */
+  side?: Side;
+  /** The turf they work for, and what they may see there. */
+  desk?: { venueId: Id; role: Staff['role'] };
 }
+
+export type Side = 'play' | 'turf';

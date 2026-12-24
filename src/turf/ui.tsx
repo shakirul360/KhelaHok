@@ -15,17 +15,17 @@ export const useWide = () => useWindowDimensions().width >= 960;
 
 interface Item { href: string; label: string; icon: IconName; ownerOnly?: boolean }
 export const MENU: Item[] = [
-  { href: '/', label: 'Today', icon: 'whistle' },
-  { href: '/calendar', label: 'Calendar', icon: 'calendar-month' },
-  { href: '/regulars', label: 'Regulars', icon: 'calendar-sync' },
-  { href: '/tournaments', label: 'Tournaments', icon: 'trophy' },
-  { href: '/notices', label: 'Notices', icon: 'bullhorn' },
-  { href: '/earnings', label: 'Earnings', icon: 'cash-multiple', ownerOnly: true },
-  { href: '/settings', label: 'Settings', icon: 'cog', ownerOnly: true },
-  { href: '/test-tools', label: 'Test tools', icon: 'flask' },
+  { href: '/turf', label: 'Today', icon: 'whistle' },
+  { href: '/turf/calendar', label: 'Calendar', icon: 'calendar-month' },
+  { href: '/turf/regulars', label: 'Regulars', icon: 'calendar-sync' },
+  { href: '/turf/tournaments', label: 'Tournaments', icon: 'trophy' },
+  { href: '/turf/notices', label: 'Notices', icon: 'bullhorn' },
+  { href: '/turf/earnings', label: 'Earnings', icon: 'cash-multiple', ownerOnly: true },
+  { href: '/turf/settings', label: 'Settings', icon: 'cog', ownerOnly: true },
+  { href: '/turf/test-tools', label: 'Test tools', icon: 'flask' },
 ];
-const inBar = ['/', '/calendar', '/earnings'];
-const MORE: Item = { href: '/more', label: 'More', icon: 'menu' };
+const inBar = ['/turf', '/turf/calendar', '/turf/earnings'];
+const MORE: Item = { href: '/turf/more', label: 'More', icon: 'menu' };
 
 const useMenu = () => {
   const { desk } = useOwner();
@@ -36,9 +36,9 @@ export const useMoreMenu = () => useMenu().filter((m) => !inBar.includes(m.href)
 /** The menu item that holds the open page. */
 function useOpen() {
   const path = usePathname();
-  if (path.startsWith('/booking') || path.startsWith('/slot')) return '/calendar';
-  if (path.startsWith('/pitch')) return '/settings';
-  return MENU.find((m) => m.href !== '/' && path.startsWith(m.href))?.href ?? path;
+  if (path.startsWith('/turf/booking') || path.startsWith('/turf/slot')) return '/turf/calendar';
+  if (path.startsWith('/turf/pitch')) return '/turf/settings';
+  return MENU.find((m) => m.href !== '/turf' && path.startsWith(m.href))?.href ?? path;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -53,7 +53,7 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 function SideMenu() {
-  const { venue } = useOwner();
+  const { venue, chooseSide } = useOwner();
   const router = useRouter();
   const open = useOpen();
   return (
@@ -77,6 +77,10 @@ function SideMenu() {
           );
         })}
       </View>
+      <Pressable accessibilityRole="button" onPress={() => chooseSide('play')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 24, marginTop: 'auto', marginBottom: 16 }}>
+        <Icon name="soccer" size={20} tint={color.ivory} />
+        <T weight="bold" color={color.ivory}>Switch to playing</T>
+      </Pressable>
     </View>
   );
 }
@@ -218,9 +222,9 @@ export function describe(s: State, slot: Slot, price: string, now: number) {
   if (use.kind === 'app') {
     const g = gameOf(s, use.booking.id);
     const paid = s.participations.filter((p) => p.gameId === g.id && p.status === 'confirmed').length;
-    return { use, who: s.users[use.booking.hostId].name, detail: g.status === 'open' || g.status === 'covering' ? `${paid} paid, needs ${g.min}` : `${paid} players`, href: `/booking/${use.booking.id}` };
+    return { use, who: s.users[use.booking.hostId].name, detail: g.status === 'open' || g.status === 'covering' ? `${paid} paid, needs ${g.min}` : `${paid} players`, href: `/turf/booking/${use.booking.id}` };
   }
-  const href = `/slot/${encodeURIComponent(slot.id)}`;
+  const href = `/turf/slot/${encodeURIComponent(slot.id)}`;
   if (use.kind === 'phone') return { use, who: use.edit?.name ?? 'Phone booking', detail: use.edit?.paid ? 'Paid' : slot.start > now ? 'Not paid yet' : `Owes ${price}`, href };
   if (use.kind === 'closed') return { use, who: 'Closed', detail: use.closure?.reason ?? '', href };
   return { use, who: 'Free', detail: price, href };

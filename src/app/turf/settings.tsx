@@ -4,14 +4,14 @@ import { taka } from '@/domain/engine';
 import type { CutoffHours, Staff } from '@/domain/types';
 import { addPitch, addStaff, pitchesOf, removeStaff, setRules, staffOf } from '@/domain/venue';
 import { Button, Chip, Chips, Fact, Field, H, LinkText, Muted, Note, Row, T } from '@/ui/kit';
-import { useOwner } from '../store';
-import { Columns, Page } from '../ui';
+import { useOwner } from '@/turf/store';
+import { Columns, Page } from '@/turf/ui';
 
 const number = (text: string) => Number(text.replace(/\D/g, ''));
 
 export default function Settings() {
   const { desk } = useOwner();
-  if (desk.role !== 'owner') return <Redirect href="/" />;
+  if (desk.role !== 'owner') return <Redirect href="/turf" />;
   return (
     <Page title="Settings" width={1040}>
       <Columns main={<><Rules /><Pitches /></>} side={<Team />} />
@@ -50,7 +50,7 @@ function Pitches() {
       <H>Pitches</H>
       {list.map((p) => (
         <Row
-          key={p.id} icon="soccer-field" title={p.name} onPress={() => router.push(`/pitch/${p.id}` as '/')}
+          key={p.id} icon="soccer-field" title={p.name} onPress={() => router.push(`/turf/pitch/${p.id}` as '/')}
           sub={p.basePrice === p.peakPrice ? `${taka(p.basePrice)} a slot` : `${taka(p.basePrice)}, or ${taka(p.peakPrice)} at busy times`}
         />
       ))}

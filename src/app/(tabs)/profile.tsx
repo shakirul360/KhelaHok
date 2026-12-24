@@ -6,7 +6,7 @@ import { Muted, Row, T, TabPage } from '@/ui/kit';
 import { color } from '@/ui/theme';
 
 export default function Profile() {
-  const { state, me } = useStore();
+  const { state, me, chooseSide } = useStore();
   const router = useRouter();
   const played = state.participations.filter((p) => p.userId === me.id && p.status === 'confirmed' && state.games[p.gameId].status === 'played').length;
   const rating = averageRating(me.ratings);
@@ -23,6 +23,7 @@ export default function Profile() {
       <Row icon="bell-plus-outline" title="Pitch alerts" sub={state.alerts.length ? `${state.alerts.length} active` : 'None set'} onPress={() => router.push('/alerts')} />
       <Row icon="trophy-outline" title="Tournaments" onPress={() => router.push('/tournaments')} />
       <Row icon="receipt-text-outline" title="Payments and refunds" onPress={() => router.push('/payments')} />
+      <Row icon="stadium-variant" title="Run a turf" sub={state.desk ? state.venues[state.desk.venueId].name : 'Calendar, prices and earnings for turf staff'} onPress={() => chooseSide('turf')} />
       <Row icon="flask-outline" title="Test tools" sub="Move time forward to try deadlines" onPress={() => router.push('/test-tools')} />
     </TabPage>
   );

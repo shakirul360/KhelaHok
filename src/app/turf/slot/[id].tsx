@@ -5,8 +5,8 @@ import { relativeDay, clock } from '@/domain/time';
 import type { CutoffHours, Slot } from '@/domain/types';
 import { closeSlot, endRegular, freeSlot, markBooked, regularSlots, setPaid, setSlotTerms, slotUse } from '@/domain/venue';
 import { Button, Chip, Chips, Empty, Fact, Field, H, LinkText, Muted, Note, T } from '@/ui/kit';
-import { useOwner } from '../../store';
-import { Page, useColour } from '../../ui';
+import { useOwner } from '@/turf/store';
+import { Page, useColour } from '@/turf/ui';
 
 const digits = (text: string) => Number(text.replace(/\D/g, ''));
 
@@ -14,11 +14,11 @@ export default function SlotPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, now } = useOwner();
   const slot = getSlot(state, id);
-  if (!slot) return <Page title="Slot" back="/calendar"><Empty title="This slot isn’t on your calendar" body="You may have removed its kick-off time in Settings." /></Page>;
+  if (!slot) return <Page title="Slot" back="/turf/calendar"><Empty title="This slot isn’t on your calendar" body="You may have removed its kick-off time in Settings." /></Page>;
   const use = slotUse(state, slot);
-  if (use.kind === 'app') return <Redirect href={`/booking/${use.booking.id}` as '/'} />;
+  if (use.kind === 'app') return <Redirect href={`/turf/booking/${use.booking.id}` as '/'} />;
   return (
-    <Page title={`${relativeDay(slot.start, now)}, ${clock(slot.start)}`} back="/calendar" width={560}>
+    <Page title={`${relativeDay(slot.start, now)}, ${clock(slot.start)}`} back="/turf/calendar" width={560}>
       <Fact label="Pitch" value={state.pitches[slot.pitchId].name} />
       <Fact label="Ends" value={clock(slot.end)} />
       <Fact label="Now" value={useColour[use.kind].label} />
@@ -141,7 +141,7 @@ function Closed({ slot }: { slot: Slot }) {
     return (
       <>
         <Note>{`The whole turf is closed on this day${closure.reason ? `: ${closure.reason}` : '.'}`}</Note>
-        <Button kind="plain" style={{ marginTop: 16 }} label="See closures" onPress={() => router.push('/notices' as '/')} />
+        <Button kind="plain" style={{ marginTop: 16 }} label="See closures" onPress={() => router.push('/turf/notices')} />
       </>
     );
   }

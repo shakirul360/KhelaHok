@@ -3,7 +3,7 @@
 Book a football turf in Dhaka, fill your team and split the cost.
 
 One Expo (React Native) codebase runs in the browser now and builds the Android app later.
-It also holds a second website, where turf owners run their calendar, prices and earnings.
+Players and turf owners sign in the same way, then choose to play or to run a turf.
 
 ## Run it
 
@@ -16,14 +16,6 @@ npm run web
 
 The browser opens at http://localhost:8081. Narrow the window or use the browser's phone view.
 Any valid Bangladeshi mobile number works, and the sign-in code is `1971`.
-
-The turf owner website runs on its own:
-
-```
-npm run owner
-```
-
-It opens at http://localhost:8082 with the same sign-in code. Pick any turf to try it.
 
 ```
 npm test            # booking rules
@@ -38,7 +30,7 @@ npm run typecheck
 | `src/ui` | Colours and fonts (`theme.ts`), shared components (`kit.tsx`), artwork (`art.tsx`) |
 | `src/domain/engine.ts` | Booking, cutoff, refund and rating rules, with no screen code |
 | `src/domain/venue.ts` | What a turf can do: slots, closures, prices, staff, earnings |
-| `src/owner` | The turf owner website: its screens (`routes`), sample bookings and storage |
+| `src/app/turf` | The turf side's screens. `src/turf` holds what they share and their sample bookings. |
 | `src/data` | Sample data and storage on the device |
 | `tests` | Tests for the rules |
 
@@ -53,8 +45,8 @@ There is no server. The five turfs are real, but their prices, free times and ru
 No text messages are sent and no money moves. Sample players answer you on their own (`src/data/demo.ts`),
 and Profile, Test tools moves time forward so you can try the deadlines.
 
-The player app and the owner website don't share data until there is a server: a booking made in one
-doesn't show in the other.
+Both sides share the bookings saved on one device. Two devices can't see each other's until there is a server.
+Anyone can open any turf for now. With real accounts, only a turf's own staff will.
 
 ## Rules still to confirm
 

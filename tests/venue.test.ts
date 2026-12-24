@@ -4,10 +4,10 @@ import { seed } from '@/data/seed';
 import { DAY, HOUR, hourOf, startOfDay, weekday } from '@/domain/time';
 import type { Slot, State } from '@/domain/types';
 import {
-  addPitch, addStaff, addTournament, bookedBetween, cancelTournament, closeDays, closeSlot, endRegular, freeSlot, gameOf, markBooked, monthMoney,
+  addPitch, addStaff, addTournament, bookedBetween, cancelTournament, closeDays, closeSlot, endRegular, freeSlot, gameOf, markBooked, monthMoney, postNotice,
   regularSlots, removeClosure, removeStaff, roomFor, savePitch, setKickOffs, setPaid, setRules, setSlotTerms, slotUse, staffOf,
 } from '@/domain/venue';
-import { ownerSample } from '@/owner/sample';
+import { addTurfSample } from '@/turf/sample';
 
 const NOW = Date.UTC(2026, 11, 24, 6); // noon in Dhaka
 const V = 'jaff';
@@ -166,6 +166,28 @@ describe('money', () => {
 });
 
 describe('pitches, staff and the sample turf', () => {
+  it('fills a turf around what a player already booked, and only once', () => {
+    const slot = free(s, 5);
+    const booked = host(s, slot);
+    const next = addTurfSample(booked.state, V, NOW);
+    expect(slotUse(next, again(next, slot))).toMatchObject({ kind: 'app', booking: { hostId: 'me' } });
+    expect(next.me).toBe('me');
+    expect(next.notices).toEqual(booked.state.notices);
+    expect(addTurfSample(next, V, NOW)).toBe(next);
+  });
+
+  it('a pitch added by a turf starts empty', () => {
+    const next = addPitch(addTurfSample(s, V, NOW), V, { name: 'Second', side: 5, basePrice: 100, peakPrice: 200 });
+    const added = Object.values(next.pitches).find((p) => p.name === 'Second')!;
+    for (let d = 0; d < 14; d++) expect(slotsOn(next, added.id, NOW + d * DAY, NOW).every((x) => !x.taken)).toBe(true);
+  });
+
+  it('tells players here about a notice, and nobody else', () => {
+    const told = (st: State) => postNotice(st, V, 'New lights', '', NOW).notices.filter((n) => n.kind === 'venue').length;
+    expect(told(s)).toBe(0);
+    expect(told(host(s, free(s, 5)).state)).toBe(1);
+  });
+
   it('adds a pitch with its own slots', () => {
     const next = addPitch(s, V, { name: 'Second', side: 5, basePrice: 100, peakPrice: 200 });
     expect(slotsOn(next, 'jaff-1000', NOW + DAY, NOW)[0].venueId).toBe(V);
@@ -180,7 +202,7 @@ describe('pitches, staff and the sample turf', () => {
   it.each(['stadium', 'jaff', 'basundhara', 'grill', 'volta'])('%s opens with a sound calendar at any hour', (venueId) => {
     for (const hour of [0, 6, 13, 19, 23]) {
       const now = startOfDay(NOW) + hour * HOUR + 60_000;
-      const st = tick(ownerSample(now, venueId), now);
+      const st = tick(addTurfSample(seed(now), venueId, now), now);
       const active = Object.values(st.bookings).filter((b) => b.venueId === venueId && b.status !== 'cancelled');
       expect(active.length).toBeGreaterThan(10);
       expect(new Set(active.map((b) => b.slotId)).size).toBe(active.length);

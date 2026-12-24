@@ -6,8 +6,8 @@ import { clock, deadline, relativeDay } from '@/domain/time';
 import { gameOf } from '@/domain/venue';
 import { PlaceStrip } from '@/ui/art';
 import { Button, Chip, Chips, Empty, Fact, H, Initials, Muted, Note, Row, T } from '@/ui/kit';
-import { useOwner } from '../../store';
-import { Columns, Page } from '../../ui';
+import { useOwner } from '@/turf/store';
+import { Columns, Page } from '@/turf/ui';
 
 const REASONS = ['The pitch is flooded.', 'The lights are broken.', 'The pitch is under repair.', 'The turf has to close.'];
 
@@ -17,7 +17,7 @@ export default function BookingPage() {
   const router = useRouter();
   const [reason, setReason] = useState(REASONS[0]);
   const b = state.bookings[id];
-  if (!b) return <Page title="Booking" back="/calendar"><Empty title="This booking isn’t here" body="Go back to the calendar and pick another." /></Page>;
+  if (!b) return <Page title="Booking" back="/turf/calendar"><Empty title="This booking isn’t here" body="Go back to the calendar and pick another." /></Page>;
   const g = gameOf(state, b.id);
   const host = state.users[b.hostId];
   const paid = state.participations.filter((p) => p.gameId === g.id && p.status === 'confirmed');
@@ -31,7 +31,7 @@ export default function BookingPage() {
     : g.status === 'played' ? 'Played' : b.start <= now ? 'Playing now' : g.status === 'confirmed' ? 'Game on' : g.status === 'covering' ? 'Players are covering a gap' : 'Filling up';
 
   return (
-    <Page title={`${relativeDay(b.start, now)}, ${clock(b.start)}`} back="/calendar" width={1000}>
+    <Page title={`${relativeDay(b.start, now)}, ${clock(b.start)}`} back="/turf/calendar" width={1000}>
       <Columns
         main={(
           <>
@@ -79,7 +79,7 @@ export default function BookingPage() {
             kind="plain" style={{ marginTop: 16 }} label="Cancel this game"
             onPress={() => confirm({
               title: `Cancel ${host.name}’s game?`, body: `Players get ${taka(held)} back in all and are told: “${reason}” You can’t undo this.`, yes: 'Cancel and refund', no: 'Keep the game',
-              onYes: () => { if (act((s, t) => venueCancel(s, g.id, t, reason), 'Game cancelled. Everyone was refunded.')) router.replace('/calendar' as '/'); },
+              onYes: () => { if (act((s, t) => venueCancel(s, g.id, t, reason), 'Game cancelled. Everyone was refunded.')) router.replace('/turf/calendar'); },
             })}
           />
         </View>

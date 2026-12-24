@@ -3,18 +3,18 @@ import { entriesFor, taka } from '@/domain/engine';
 import { deadline } from '@/domain/time';
 import { cancelTournament } from '@/domain/venue';
 import { Button, Empty, Fact, H, Muted, Row } from '@/ui/kit';
-import { useOwner } from '../../store';
-import { Page } from '../../ui';
+import { useOwner } from '@/turf/store';
+import { Page } from '@/turf/ui';
 
 export default function TournamentPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state, now, act, confirm } = useOwner();
   const router = useRouter();
   const t = state.tournaments[id];
-  if (!t) return <Page title="Tournament" back="/tournaments"><Empty title="This tournament isn’t here" body="It may have been cancelled." /></Page>;
+  if (!t) return <Page title="Tournament" back="/turf/tournaments"><Empty title="This tournament isn’t here" body="It may have been cancelled." /></Page>;
   const entries = entriesFor(state, id);
   return (
-    <Page title={t.name} back="/tournaments">
+    <Page title={t.name} back="/turf/tournaments">
       <Fact label="Starts" value={deadline(t.startsAt)} />
       <Fact label={now < t.deadline ? 'Entries close' : 'Entries closed'} value={deadline(t.deadline)} />
       <Fact label="Format" value={`${t.side}v${t.side}`} />
@@ -31,7 +31,7 @@ export default function TournamentPage() {
           kind="plain" style={{ marginTop: 26, alignSelf: 'flex-start' }} label="Cancel tournament"
           onPress={() => confirm({
             title: `Cancel ${t.name}?`, body: entries.length ? `${entries.length} teams get ${taka(entries.length * t.fee)} back in all. You can’t undo this.` : 'It disappears from the player app.', yes: 'Cancel tournament', no: 'Keep it',
-            onYes: () => { if (act((s, n) => cancelTournament(s, id, n), 'Tournament cancelled.')) router.replace('/tournaments' as '/'); },
+            onYes: () => { if (act((s, n) => cancelTournament(s, id, n), 'Tournament cancelled.')) router.replace('/turf/tournaments'); },
           })}
         />
       )}
