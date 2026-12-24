@@ -32,14 +32,23 @@ export default function Pay() {
   if (kind === 'book' && draft && slot) {
     const venue = state.venues[slot.venueId];
     const q = quote(slot, venue, now);
-    const weeks = weeklySlots(state, slot.id, draft.weeks).filter((w) => !w.taken && !draft.breaks.includes(w.start)).length;
-    amount = q.dueNow * (draft.weeks > 1 ? weeks : 1);
-    title = q.mode === 'full' ? 'Full price' : draft.weeks > 1 ? `Deposits for ${weeks} weeks` : 'Deposit';
-    facts.push(['Turf', `${venue.name}, ${state.pitches[slot.pitchId].name}`], ['Kick-off', `${dateLabel(slot.start)}, ${clock(slot.start)}`], ['Turf price', taka(slot.price)]);
-    warn = q.mode === 'full';
-    terms = warn
+    // A turf can set its own price or deadline on a single date, so each week is quoted separately.
+    const weeks = draft.weeks > 1
+      ? weeklySlots(state, slot.id, draft.weeks).filter((w) => !w.taken && !draft.breaks.includes(w.start)).map((w) => ({ start: w.start, ...quote(w, venue, now) }))
+      : [{ start: slot.start, ...q }];
+    amount = weeks.reduce((n, w) => n + w.dueNow, 0);
+    warn = weeks.some((w) => w.mode === 'full');
+    const alike = weeks.every((w) => w.mode === q.mode && w.price === q.price && w.deposit === q.deposit && w.depositCut === q.depositCut);
+    title = weeks.length === 1 ? (warn ? 'Full price' : 'Deposit') : `${warn ? 'Due now' : 'Deposits'} for ${weeks.length} weeks`;
+    facts.push(['Turf', `${venue.name}, ${state.pitches[slot.pitchId].name}`], ['Kick-off', `${dateLabel(slot.start)}, ${clock(slot.start)}`]);
+    if (alike) facts.push(['Turf price', taka(slot.price)]);
+    else for (const w of weeks) facts.push([dateLabel(w.start), `${taka(w.dueNow)} now of ${taka(w.price)}`]);
+    const kept = alike
+      ? `${taka(q.depositCut)} of your ${taka(q.deposit)} deposit is kept.`
+      : 'part of that week’s deposit is kept.';
+    terms = weeks.every((w) => w.mode === 'full')
       ? 'You can’t cancel this booking. If players join, their shares come back to you after kick-off.'
-      : `Cancel before ${deadline(q.cutoffAt)}: ${taka(q.depositCut)} of your ${taka(q.deposit)} deposit is kept.${draft.weeks > 1 ? ' Each week has its own deadline.' : ''} The deposit counts towards your own share.`;
+      : `Cancel before ${weeks.length > 1 ? 'a week’s deadline' : deadline(q.cutoffAt)}: ${kept}${weeks.length > 1 ? ` The first deadline is ${deadline(Math.min(...weeks.filter((w) => w.mode === 'deposit').map((w) => w.cutoffAt)))}.` : ''}${warn ? ' Weeks paid in full can’t be cancelled.' : ''} The deposit counts towards your own share.`;
   } else if (kind === 'entry' && tournament) {
     amount = tournament.fee;
     title = 'Entry fee';

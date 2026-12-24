@@ -1,7 +1,7 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useStore } from '@/data/store';
 import { getSlot, quote, shareFor, taka, weeklySlots } from '@/domain/engine';
-import { clock, dateLabel, dayName, weekday } from '@/domain/time';
+import { HOUR, clock, dateLabel, dayName, weekday } from '@/domain/time';
 import { Button, Chip, Chips, Fact, Field, H, Muted, Note, Screen, Stepper } from '@/ui/kit';
 
 export default function Create() {
@@ -68,17 +68,18 @@ export default function Create() {
             {weeks.map((w) => (
               <Chip
                 key={w.id} disabled={w.taken || w.start === slot.start} on={playing.includes(w)}
-                label={w.taken ? `${dateLabel(w.start)}, booked` : dateLabel(w.start)}
+                label={`${dateLabel(w.start)}${w.taken ? ', booked' : w.price === slot.price ? '' : `, ${taka(w.price)}`}`}
                 onPress={() => set({ breaks: draft.breaks.includes(w.start) ? draft.breaks.filter((x) => x !== w.start) : [...draft.breaks, w.start] })}
               />
             ))}
           </Chips>
+          {playing.some((w) => w.price !== slot.price) && <Muted style={{ marginTop: 10 }}>Some weeks have a different price, so each player’s share changes in those weeks.</Muted>}
         </>
       )}
 
       <Field label="Note for players (optional)" value={draft.note} onChangeText={(note) => set({ note })} multiline maxLength={140} placeholder="Level, bibs, what to bring" />
       {q.mode === 'full' && (
-        <Note tone="warn">{`This slot is past ${venue.name}’s ${venue.cutoffHours}-hour cancellation deadline. You pay the full ${taka(slot.price)} now and can’t cancel. Players’ shares come back to you after kick-off.`}</Note>
+        <Note tone="warn">{`This slot is past ${venue.name}’s ${Math.round((slot.start - q.cutoffAt) / HOUR)}-hour cancellation deadline. You pay the full ${taka(slot.price)} now and can’t cancel. Players’ shares come back to you after kick-off.`}</Note>
       )}
     </Screen>
   );
