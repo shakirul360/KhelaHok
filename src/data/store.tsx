@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { RuleError, notify, tick, type HostGame } from '@/domain/engine';
+import { RuleError, tick, type HostGame } from '@/domain/engine';
 import type { Id, Side, State, User } from '@/domain/types';
 import { Button, T } from '@/ui/kit';
 import { color, space } from '@/ui/theme';
@@ -101,10 +101,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     act((s, now) => {
       const next: State = { ...s, me: 'me', side: 'play', users: { ...s.users, me: { ...u, id: 'me', ratings: s.users.me?.ratings ?? [] } } };
       if (s.users.me) return next;
-      const invited = welcomeInvite(next, now);
-      return notify(invited, 'me', {
-        kind: 'invite', title: `${s.users[s.games.sg4.hostId].name} invited you to a game`, body: 'Open it to see who is playing.', at: now, href: '/game/sg4',
-      });
+      return welcomeInvite(next, now);
     });
   }, [act]);
 

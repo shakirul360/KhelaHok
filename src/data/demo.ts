@@ -2,7 +2,7 @@
  * Test builds only. Sample players answer on their own, so one person can try
  * both sides of a game. Remove this file once a server is connected.
  */
-import { answerRequest, askToJoin, invite, payShare, placesLeft, playersOf } from '@/domain/engine';
+import { answerRequest, askToJoin, invite, notify, payShare, placesLeft, playersOf } from '@/domain/engine';
 import type { State } from '@/domain/types';
 
 const REPLY_AFTER = 4000;
@@ -37,5 +37,9 @@ export function samplePlayersReply(state: State, now: number): State {
 /** A first invitation, so the invite path can be tried straight after signing in. */
 export function welcomeInvite(s: State, now: number): State {
   const g = s.games.sg4;
-  return g && s.me ? invite(s, g.id, g.hostId, [s.me], now) : s;
+  // The game may be over by the time someone who started on the turf side plays.
+  if (!g || !s.me || !['open', 'confirmed'].includes(g.status) || s.bookings[g.bookingId].start <= now) return s;
+  return notify(invite(s, g.id, g.hostId, [s.me], now), s.me, {
+    kind: 'invite', title: `${s.users[g.hostId].name} invited you to a game`, body: 'Open it to see who is playing.', at: now, href: `/game/${g.id}`,
+  });
 }

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { bookSlot, collected, creditOf, entriesFor, getSlot, hostCancel, quote, slotId, slotsOn, tick, weeklySlots } from '@/domain/engine';
+import { bookSlot, collected, creditOf, entriesFor, getSlot, hostCancel, quote, slotId, slotsOn, tick, venueCancel, weeklySlots } from '@/domain/engine';
+import { welcomeInvite } from '@/data/demo';
 import { seed } from '@/data/seed';
 import { DAY, HOUR, hourOf, startOfDay, weekday } from '@/domain/time';
 import type { Slot, State } from '@/domain/types';
@@ -162,6 +163,25 @@ describe('money', () => {
     const t = { venueId: V, name: 'Cup', about: '', fee: 100, side: 5 as const, maxTeams: 8, startsAt: NOW + 5 * DAY, deadline: NOW + 6 * DAY };
     expect(() => addTournament(s, t, NOW)).toThrow('before the tournament');
     expect(addTournament(s, { ...t, deadline: NOW + DAY }, NOW).state.tournaments).toHaveProperty('t1000');
+  });
+});
+
+describe('the welcome invitation', () => {
+  const fresh = (): State => ({ ...seed(NOW), me: 'me', users: s.users });
+  const invited = (st: State, now: number) => welcomeInvite(st, now).participations.some((p) => p.userId === 'me');
+
+  it('is sent with a notice while the game is ahead', () => {
+    expect(invited(fresh(), NOW)).toBe(true);
+    expect(welcomeInvite(fresh(), NOW).notices).toHaveLength(1);
+  });
+
+  it('is skipped quietly once the game is played, cancelled or under way', () => {
+    const start = fresh().bookings[fresh().games.sg4.bookingId].start;
+    const played = tick(fresh(), NOW + 9 * DAY);
+    const cancelled = venueCancel(fresh(), 'sg4', NOW);
+    expect(welcomeInvite(played, NOW + 9 * DAY)).toBe(played);
+    expect(welcomeInvite(cancelled, NOW)).toBe(cancelled);
+    expect(invited(fresh(), start)).toBe(false);
   });
 });
 
