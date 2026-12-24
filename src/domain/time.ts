@@ -14,6 +14,8 @@ const local = (t: number) => new Date(t + OFFSET);
 
 /** Midnight in Dhaka on the day that holds `t`. */
 export const startOfDay = (t: number) => Math.floor((t + OFFSET) / DAY) * DAY - OFFSET;
+/** Midnight in Dhaka on the first of the month that holds `t`. */
+export const monthStart = (t: number) => Date.UTC(local(t).getUTCFullYear(), local(t).getUTCMonth(), 1) - OFFSET;
 export const weekday = (t: number) => local(t).getUTCDay();
 export const hourOf = (t: number) => local(t).getUTCHours() + local(t).getUTCMinutes() / 60;
 export const dayName = (d: number) => DAYS[d];
@@ -28,6 +30,8 @@ export function clock(t: number) {
   return `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
+/** An hour after midnight as a clock time: 18.5 is 6:30 PM. */
+export const hourClock = (h: number) => clock(h * HOUR - OFFSET);
 export const hourLabel = (h: number) => `${h % 12 || 12} ${h % 24 < 12 ? 'AM' : 'PM'}`;
 export const dateLabel = (t: number) => `${shortDay(t)} ${dayNumber(t)} ${monthName(t)}`;
 

@@ -2,7 +2,7 @@
  * The booking rules. Every function takes the current state and returns a new
  * one, so the same rules can later run on a server and be tested on their own.
  */
-import { DAY, HOUR, clock, dateLabel, deadline, hourOf, startOfDay, weekday } from './time';
+import { DAY, HOUR, MINUTE, clock, dateLabel, deadline, hourOf, startOfDay, weekday } from './time';
 import type {
   Booking, CancelledBy, Game, Group, Id, Notice, Participation, PayMethod, Payment, PaymentType,
   Pitch, PitchAlert, Slot, State, Venue,
@@ -23,7 +23,7 @@ export const taka = (n: number) => `৳${String(Math.round(n)).replace(/\B(?=(\d
 // ---------------------------------------------------------------- slots
 
 /** Kick-off times on offer, as hours after midnight. Each slot is 90 minutes. */
-const STARTS = [6.5, 8, 15.5, 17, 18.5, 20, 21.5];
+export const USUAL_STARTS = [6.5, 8, 15.5, 17, 18.5, 20, 21.5];
 export const SLOT_LENGTH = 1.5 * HOUR;
 
 const isPeak = (start: number) => {
@@ -45,8 +45,38 @@ export const slotId = (pitchId: Id, start: number) => `${pitchId}@${start}`;
 
 export const isActive = (b: Booking) => b.status !== 'cancelled';
 
+export const kickOffs = (pitch: Pitch, day: number) => pitch.week?.[day] ?? USUAL_STARTS;
+
+export function parseSlotId(id: Id): { pitchId: Id; start: number } {
+  const at = id.lastIndexOf('@');
+  return { pitchId: id.slice(0, at), start: Number(id.slice(at + 1)) };
+}
+
+export const closureOn = (s: State, venueId: Id, start: number) =>
+  s.closures?.find((c) => c.venueId === venueId && start >= c.from && start < c.to + DAY);
+
+/** Someone holds this exact slot, in the app or by phone. */
+const isHeld = (s: State, id: Id) =>
+  s.slotEdits?.[id]?.status === 'booked' || Object.values(s.bookings).some((b) => b.slotId === id && isActive(b));
+
+/** Another held slot on the pitch runs into this one. It can happen after a turf moves its kick-off times. */
+function overlapsHeld(s: State, pitchId: Id, start: number) {
+  const near = (other: number) => other !== start && Math.abs(other - start) < SLOT_LENGTH;
+  if (Object.values(s.bookings).some((b) => b.pitchId === pitchId && isActive(b) && near(b.start))) return true;
+  if (!s.slotEdits) return false;
+  // Kick-offs fall on the hour or the half hour.
+  for (let t = start - SLOT_LENGTH + 30 * MINUTE; t < start + SLOT_LENGTH; t += 30 * MINUTE) {
+    if (t !== start && s.slotEdits[slotId(pitchId, t)]?.status === 'booked') return true;
+  }
+  return false;
+}
+
 export function slotTaken(s: State, id: Id) {
-  if (Object.values(s.bookings).some((b) => b.slotId === id && isActive(b))) return true;
+  if (isHeld(s, id)) return true;
+  const { pitchId, start } = parseSlotId(id);
+  if (overlapsHeld(s, pitchId, start) || closureOn(s, s.pitches[pitchId].venueId, start)) return true;
+  const edit = s.slotEdits?.[id]?.status;
+  if (edit) return edit !== 'open';
   // A slot freed by a cancellation in the app is genuinely open again.
   if (Object.values(s.bookings).some((b) => b.slotId === id)) return false;
   // Sample data: stands in for phone and walk-in bookings the venue marked.
@@ -55,22 +85,28 @@ export function slotTaken(s: State, id: Id) {
 
 function makeSlot(s: State, pitch: Pitch, start: number): Slot {
   const id = slotId(pitch.id, start);
+  const edit = s.slotEdits?.[id];
   return {
     id, pitchId: pitch.id, venueId: pitch.venueId, start, end: start + SLOT_LENGTH,
-    price: isPeak(start) ? pitch.peakPrice : pitch.basePrice, taken: slotTaken(s, id),
+    price: edit?.price ?? (isPeak(start) ? pitch.peakPrice : pitch.basePrice), taken: slotTaken(s, id),
+    cutoffHours: edit?.cutoffHours,
   };
 }
 
 export function slotsOn(s: State, pitchId: Id, day: number, now: number): Slot[] {
   const midnight = startOfDay(day);
-  return STARTS.map((h) => makeSlot(s, s.pitches[pitchId], midnight + h * HOUR)).filter((x) => x.start > now);
+  const pitch = s.pitches[pitchId];
+  const starts = new Set(kickOffs(pitch, weekday(midnight)).map((h) => midnight + h * HOUR).filter((t) => !overlapsHeld(s, pitchId, t)));
+  // A booking stays on the calendar after the turf stops offering its time.
+  for (let t = midnight; t < midnight + DAY; t += 30 * MINUTE) if (isHeld(s, slotId(pitchId, t))) starts.add(t);
+  return [...starts].sort((a, b) => a - b).filter((t) => t > now).map((t) => makeSlot(s, pitch, t));
 }
 
 export function getSlot(s: State, id: Id): Slot | undefined {
-  const [pitchId, start] = id.split('@');
+  const { pitchId, start: at } = parseSlotId(id);
   const pitch = s.pitches[pitchId];
-  const at = Number(start);
-  if (!pitch || !Number.isFinite(at) || !STARTS.includes(hourOf(at))) return undefined;
+  if (!pitch || !Number.isFinite(at)) return undefined;
+  if (!kickOffs(pitch, weekday(at)).includes(hourOf(at)) && !isHeld(s, id)) return undefined;
   return makeSlot(s, pitch, at);
 }
 
@@ -119,7 +155,7 @@ export interface Quote {
 }
 
 export function quote(slot: Slot, venue: Venue, now: number): Quote {
-  const cutoffAt = slot.start - venue.cutoffHours * HOUR;
+  const cutoffAt = slot.start - (slot.cutoffHours ?? venue.cutoffHours) * HOUR;
   const mode = now >= cutoffAt ? 'full' : 'deposit';
   const deposit = Math.min(venue.deposit, slot.price);
   return {
@@ -131,7 +167,7 @@ export function quote(slot: Slot, venue: Venue, now: number): Quote {
 
 // ---------------------------------------------------------------- small writers
 
-const takeId = (s: State, prefix: string): [State, Id] => [{ ...s, nextId: s.nextId + 1 }, `${prefix}${s.nextId}`];
+export const takeId = (s: State, prefix: string): [State, Id] => [{ ...s, nextId: s.nextId + 1 }, `${prefix}${s.nextId}`];
 const putGame = (s: State, g: Game): State => ({ ...s, games: { ...s.games, [g.id]: g } });
 const putBooking = (s: State, b: Booking): State => ({ ...s, bookings: { ...s.bookings, [b.id]: b } });
 
@@ -150,7 +186,7 @@ export function notify(s: State, userId: Id, n: Omit<Notice, 'id' | 'userId' | '
   return { ...next, notices: [{ ...n, id, userId, read: false }, ...next.notices] };
 }
 
-function record(s: State, p: Omit<Payment, 'id'>): State {
+export function record(s: State, p: Omit<Payment, 'id'>): State {
   if (p.amount <= 0) return s;
   if (p.method === 'Credit' && p.type !== 'refund' && creditOf(s, p.userId) < p.amount) {
     refuse('You don’t have enough credit for this. Choose another way to pay.');
@@ -227,7 +263,8 @@ export function bookSlot(
 export function weeklySlots(s: State, id: Id, weeks: number): Slot[] {
   const first = getSlot(s, id);
   if (!first) return [];
-  return Array.from({ length: weeks }, (_, i) => getSlot(s, slotId(first.pitchId, first.start + i * 7 * DAY))!);
+  return Array.from({ length: weeks }, (_, i) => getSlot(s, slotId(first.pitchId, first.start + i * 7 * DAY)))
+    .filter((x) => x !== undefined);
 }
 
 export function bookWeekly(
@@ -390,17 +427,17 @@ export function hostCancel(s: State, gameId: Id, byId: Id, now: number): State {
   return cancel(s, g, 'host', now);
 }
 
-export function venueCancel(s: State, gameId: Id, now: number): State {
+export function venueCancel(s: State, gameId: Id, now: number, reason = ''): State {
   const g = s.games[gameId];
   if (!acceptsPlayers(g)) refuse('This game is already over.');
-  return cancel(s, g, 'venue', now);
+  return cancel(s, g, 'venue', now, reason);
 }
 
-function cancel(s: State, g: Game, by: CancelledBy, now: number): State {
+function cancel(s: State, g: Game, by: CancelledBy, now: number, reason = ''): State {
   const b = s.bookings[g.bookingId];
   const why = { host: 'The host cancelled', venue: 'The venue cancelled', system: 'Too few players paid in time' }[by];
   let next = tellPlayers(s, g, {
-    kind: 'cutoff', title: 'Game cancelled', body: `${why}: ${gameLabel(s, b)} at ${clock(b.start)}.`, at: now, href: `/game/${g.id}`,
+    kind: 'cutoff', title: 'Game cancelled', body: `${why}: ${gameLabel(s, b)} at ${clock(b.start)}.${reason && ` ${reason}`}`, at: now, href: `/game/${g.id}`,
   });
   next = putBooking(next, { ...b, status: 'cancelled', cancelledBy: by });
   next = putGame(next, { ...g, status: 'cancelled', coverUntil: undefined });
@@ -420,7 +457,9 @@ function matches(a: PitchAlert, b: Booking) {
 }
 
 function announceOpenSlot(s: State, b: Booking, now: number): State {
-  if (b.start <= now) return s;
+  // The turf may have closed the day or dropped the time since it was booked.
+  const slot = getSlot(s, b.slotId);
+  if (b.start <= now || !slot || slot.taken) return s;
   return s.alerts.filter((a) => matches(a, b)).reduce(
     (next, a) => notify(next, a.userId, {
       kind: 'pitch', title: 'A pitch you wanted is free', body: `${gameLabel(s, b)} at ${clock(b.start)}`, at: now,

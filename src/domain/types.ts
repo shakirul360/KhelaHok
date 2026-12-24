@@ -38,6 +38,8 @@ export interface Pitch {
   surface: string;
   basePrice: number;
   peakPrice: number;
+  /** Kick-off hours the turf offers, by weekday from Sunday. Missing days use the usual times. */
+  week?: Record<number, number[]>;
 }
 
 /** Pitch time for sale. A slot belongs to one pitch and never combines with another. */
@@ -49,6 +51,49 @@ export interface Slot {
   end: number;
   price: number;
   taken: boolean;
+  /** Set when the turf gives this slot its own cutoff. */
+  cutoffHours?: CutoffHours;
+}
+
+/** What the turf changed by hand on one slot. */
+export interface SlotEdit {
+  slotId: Id;
+  /** 'booked' is a phone or walk-in booking, taken outside the app. */
+  status?: 'open' | 'booked' | 'closed';
+  price?: number;
+  cutoffHours?: CutoffHours;
+  name?: string;
+  phone?: string;
+  /** Phone and walk-in bookings pay at the turf. */
+  paid?: boolean;
+  /** Shared by the weeks of one repeating phone booking. */
+  regularId?: Id;
+}
+
+/** Whole days off, from the start of `from` to the end of `to`. */
+export interface Closure {
+  id: Id;
+  venueId: Id;
+  from: number;
+  to: number;
+  reason: string;
+}
+
+export interface VenueNotice {
+  id: Id;
+  venueId: Id;
+  title: string;
+  body: string;
+  at: number;
+}
+
+export interface Staff {
+  id: Id;
+  venueId: Id;
+  name: string;
+  phone: string;
+  /** The front desk works the calendar but doesn't see earnings or settings. */
+  role: 'owner' | 'desk';
 }
 
 export type BookingMode = 'deposit' | 'full';
@@ -213,4 +258,9 @@ export interface State {
   weeklies: Weekly[];
   tournaments: Record<Id, Tournament>;
   entries: TournamentEntry[];
+  /** Kept by the turf owner website. Player data saved before it existed has none of these. */
+  slotEdits?: Record<Id, SlotEdit>;
+  closures?: Closure[];
+  venueNotices?: VenueNotice[];
+  staff?: Staff[];
 }
