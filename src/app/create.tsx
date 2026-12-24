@@ -2,6 +2,8 @@ import { Redirect, useRouter } from 'expo-router';
 import { useStore } from '@/data/store';
 import { getSlot, quote, shareFor, taka, weeklySlots } from '@/domain/engine';
 import { HOUR, clock, dateLabel, dayName, weekday } from '@/domain/time';
+import type { Slot } from '@/domain/types';
+import { slotUse } from '@/domain/venue';
 import { Button, Chip, Chips, Fact, Field, H, Muted, Note, Screen, Stepper } from '@/ui/kit';
 
 export default function Create() {
@@ -15,6 +17,10 @@ export default function Create() {
   const q = quote(slot, venue, now);
   const weeks = weeklySlots(state, slot.id, draft.weeks);
   const playing = weeks.filter((w) => !w.taken && !draft.breaks.includes(w.start));
+  const weekLabel = (w: Slot) => {
+    if (w.taken) return `${dateLabel(w.start)}, ${slotUse(state, w).kind === 'closed' ? 'closed' : 'booked'}`;
+    return w.price === slot.price ? dateLabel(w.start) : `${dateLabel(w.start)}, ${taka(w.price)}`;
+  };
   const invited = (ids: string[]) => ids.every((x) => draft.inviteIds.includes(x));
   const toggle = (ids: string[]) => set({
     inviteIds: invited(ids) ? draft.inviteIds.filter((x) => !ids.includes(x)) : [...new Set([...draft.inviteIds, ...ids])],
@@ -68,7 +74,7 @@ export default function Create() {
             {weeks.map((w) => (
               <Chip
                 key={w.id} disabled={w.taken || w.start === slot.start} on={playing.includes(w)}
-                label={`${dateLabel(w.start)}${w.taken ? ', booked' : w.price === slot.price ? '' : `, ${taka(w.price)}`}`}
+                label={weekLabel(w)}
                 onPress={() => set({ breaks: draft.breaks.includes(w.start) ? draft.breaks.filter((x) => x !== w.start) : [...draft.breaks, w.start] })}
               />
             ))}

@@ -46,9 +46,11 @@ export default function Pay() {
     const kept = alike
       ? `${taka(q.depositCut)} of your ${taka(q.deposit)} deposit is kept.`
       : 'part of that week’s deposit is kept.';
+    // Weeks the turf gave a different cutoff from the first one.
+    const odd = weeks.filter((w) => w.mode === 'deposit' && w.start - w.cutoffAt !== slot.start - q.cutoffAt);
     terms = weeks.every((w) => w.mode === 'full')
       ? 'You can’t cancel this booking. If players join, their shares come back to you after kick-off.'
-      : `Cancel before ${weeks.length > 1 ? 'a week’s deadline' : deadline(q.cutoffAt)}: ${kept}${weeks.length > 1 ? ` The first deadline is ${deadline(Math.min(...weeks.filter((w) => w.mode === 'deposit').map((w) => w.cutoffAt)))}.` : ''}${warn ? ' Weeks paid in full can’t be cancelled.' : ''} The deposit counts towards your own share.`;
+      : `Cancel before ${weeks.length > 1 ? 'a week’s deadline' : deadline(q.cutoffAt)}: ${kept}${weeks.length > 1 ? ` The first deadline is ${deadline(Math.min(...weeks.filter((w) => w.mode === 'deposit').map((w) => w.cutoffAt)))}.` : ''}${odd.map((w) => ` For ${dateLabel(w.start)} it’s ${deadline(w.cutoffAt)}.`).join('')}${warn ? ' Weeks paid in full can’t be cancelled.' : ''} The deposit counts towards your own share.`;
   } else if (kind === 'entry' && tournament) {
     amount = tournament.fee;
     title = 'Entry fee';
